@@ -1,0 +1,12 @@
+[
+    {
+      "external_id": "inq-001",
+      "received_at": "2026-03-14T10:30:00+02:00",
+      "raw_message": "Hei! Olen Maija Korhonen. Meillä on häät Jyväskylässä 14.6.2026, ja vieraita tulee noin 80. Haluaisimme bilebändin soittamaan. Vastaisitteko pian?"
+    },
+    {
+      "external_id": "inq-002",
+      "received_at": "2026-03-14T11:15:00+02:00",
+      "raw_message": "Hei, täällä on Antti Virtanen. Syntymäpäivät 20.8.2026 ja vieraita noin 40. Tarvitaan bändi. Kaupunkia en vielä tiedä."
+    }
+  ]

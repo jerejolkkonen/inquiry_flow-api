@@ -1,0 +1,502 @@
+[
+  {
+    "external_id": "inq-001",
+    "received_at": "2026-01-08T12:34:22+02:00",
+    "raw_message": "Hyvää päivää, Sami Koskinen tässä. Tarvitsemme bilebändin Lappeenrannassa 4.6.2026. Juhla on häät, ja väkeä tulee noin 40."
+  },
+  {
+    "external_id": "inq-002",
+    "received_at": "2026-01-08T19:01:24+02:00",
+    "raw_message": "Moi! Täällä Veera Korhonen. Etsimme bändiä: häät, Keuruulla, 12.2.2026. Vieraita on noin 150."
+  },
+  {
+    "external_id": "inq-003",
+    "received_at": "2026-01-09T14:49:34+02:00",
+    "raw_message": "Hyvää päivää, Kalle Aalto tässä. Tarvitsemme bilebändin Keuruulla 22.5.2026. Juhla on valmistujaiset, ja väkeä tulee noin 200."
+  },
+  {
+    "external_id": "inq-004",
+    "received_at": "2026-01-11T17:33:11+02:00",
+    "raw_message": "Hei, olen Veera Lehto. Onnistuisiko keikka 19.4.2026 Keuruulla? Tilaisuus on läksiäiset ja paikalla olisi noin 150 vierasta."
+  },
+  {
+    "external_id": "inq-005",
+    "received_at": "2026-01-13T13:32:11+02:00",
+    "raw_message": "Hei! Olen Iida Lehtinen. Meillä on yritysjuhlat Oulussa 24.3.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-006",
+    "received_at": "2026-01-15T17:07:01+02:00",
+    "raw_message": "Moi! Täällä Hanna Heikkinen. Etsimme bändiä: häät, Turussa, 12.3.2026. Vieraita on noin 50."
+  },
+  {
+    "external_id": "inq-007",
+    "received_at": "2026-01-21T10:25:08+02:00",
+    "raw_message": "Hyvää päivää, Emilia Virtanen tässä. Tarvitsemme bilebändin Tampereella 10.6.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 200."
+  },
+  {
+    "external_id": "inq-008",
+    "received_at": "2026-01-23T19:06:51+02:00",
+    "raw_message": "Hyvää päivää, Pekka Koskinen tässä. Tarvitsemme bilebändin Turussa 26.6.2026. Juhla on häät, ja väkeä tulee noin 120."
+  },
+  {
+    "external_id": "inq-009",
+    "received_at": "2026-01-27T17:22:46+02:00",
+    "raw_message": "Moi! Täällä Jari Laine. Etsimme bändiä 7.7.2026. Kyseessä on valmistujaiset ja vieraita on noin 200. Paikka on vielä auki."
+  },
+  {
+    "external_id": "inq-010",
+    "received_at": "2026-01-28T11:54:06+02:00",
+    "raw_message": "Moi! Täällä Pekka Lehtinen. Etsimme bändiä: ristiäiset, Oulussa, 15.7.2026. Vieraita on noin 120."
+  },
+  {
+    "external_id": "inq-011",
+    "received_at": "2026-01-28T17:06:13+02:00",
+    "raw_message": "Hei! Olen Marko Saarinen. Meillä on läksiäiset Tampereella 22.4.2026, ja vieraita tulee noin 30. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-012",
+    "received_at": "2026-01-28T18:31:17+02:00",
+    "raw_message": "Moi! Täällä Veera Nieminen. Etsimme bändiä: läksiäiset, Tampereella, 11.3.2026. Vieraita on noin 100."
+  },
+  {
+    "external_id": "inq-013",
+    "received_at": "2026-01-30T16:07:16+02:00",
+    "raw_message": "Hei! Olen Noora Laine. Meillä on valmistujaiset Lahdessa 20.3.2026, ja vieraita tulee noin 80. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-014",
+    "received_at": "2026-02-02T12:26:18+02:00",
+    "raw_message": "Hei! Olen Antti Heikkinen. Meillä on häät Keuruulla 16.3.2026, ja vieraita tulee noin 30. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-015",
+    "received_at": "2026-02-02T13:42:12+02:00",
+    "raw_message": "Hei! Olen Maija Aalto. Meillä on pikkujoulut Turussa 23.3.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-016",
+    "received_at": "2026-02-02T17:31:10+02:00",
+    "raw_message": "Hei! Olen Veera Hämäläinen. Meillä on yritysjuhlat Turussa 6.7.2026, ja vieraita tulee noin 50. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-017",
+    "received_at": "2026-02-05T14:04:08+02:00",
+    "raw_message": "Hyvää päivää, Tommi Virtanen tässä. Tarvitsemme bilebändin Tampereella 7.5.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 120."
+  },
+  {
+    "external_id": "inq-018",
+    "received_at": "2026-02-05T14:28:15+02:00",
+    "raw_message": "Hei, olen Laura Aalto. Onnistuisiko keikka 16.7.2026 Turussa? Tilaisuus on syntymäpäivät ja paikalla olisi noin 40 vierasta."
+  },
+  {
+    "external_id": "inq-019",
+    "received_at": "2026-02-12T13:27:43+02:00",
+    "raw_message": "Hei, olen Anna Lahtinen. Onnistuisiko keikka 25.6.2026 Jyväskylässä? Tilaisuus on luokkakokous ja paikalla olisi noin 120 vierasta."
+  },
+  {
+    "external_id": "inq-020",
+    "received_at": "2026-02-12T15:27:38+02:00",
+    "raw_message": "Hyvää päivää, Riikka Korhonen tässä. Tarvitsemme bilebändin 12.3.2026. Juhla on valmistujaiset, ja väkeä tulee noin 40. Kaupunki tarkentuu myöhemmin."
+  },
+  {
+    "external_id": "inq-021",
+    "received_at": "2026-02-17T10:27:40+02:00",
+    "raw_message": "Hyvää päivää, Sari Koskinen tässä. Tarvitsemme bilebändin Joensuussa. Juhla on luokkakokous, ja väkeä tulee noin 80. Ajankohta ei ole vielä varma."
+  },
+  {
+    "external_id": "inq-022",
+    "received_at": "2026-02-18T10:40:57+02:00",
+    "raw_message": "Hyvää päivää, Riikka Rantanen tässä. Tarvitsemme bilebändin Oulussa 6.5.2026. Juhla on häät, ja väkeä tulee noin 80."
+  },
+  {
+    "external_id": "inq-023",
+    "received_at": "2026-02-19T11:41:58+02:00",
+    "raw_message": "Hyvää päivää, Anna Aalto tässä. Tarvitsemme bilebändin Joensuussa. Juhla on yritysjuhlat, ja väkeä tulee noin 30. Ajankohta ei ole vielä varma."
+  },
+  {
+    "external_id": "inq-024",
+    "received_at": "2026-02-21T13:25:27+02:00",
+    "raw_message": "Hei, olen Sami Mäkinen. Onnistuisiko keikka 11.4.2026 Tampereella? Tilaisuus on yritysjuhlat ja paikalla olisi noin 100 vierasta."
+  },
+  {
+    "external_id": "inq-025",
+    "received_at": "2026-02-26T09:14:08+02:00",
+    "raw_message": "Moi! Täällä Kalle Korhonen. Etsimme bändiä: syntymäpäivät, Oulussa, 14.5.2026. Vieraita on noin 40."
+  },
+  {
+    "external_id": "inq-026",
+    "received_at": "2026-03-10T11:01:17+02:00",
+    "raw_message": "Hyvää päivää, Kalle Lahtinen tässä. Tarvitsemme bilebändin Joensuussa 7.7.2026. Juhla on valmistujaiset, ja väkeä tulee noin 150."
+  },
+  {
+    "external_id": "inq-027",
+    "received_at": "2026-03-11T14:07:54+02:00",
+    "raw_message": "Hei, olen Tommi Mäkinen. Onnistuisiko keikka 1.7.2026 Jyväskylässä? Tilaisuus on syntymäpäivät ja paikalla olisi noin 80 vierasta."
+  },
+  {
+    "external_id": "inq-028",
+    "received_at": "2026-03-16T09:09:22+02:00",
+    "raw_message": "Hyvää päivää, Jari Koskinen tässä. Tarvitsemme bilebändin Keuruulla 27.4.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 100."
+  },
+  {
+    "external_id": "inq-029",
+    "received_at": "2026-03-21T16:15:34+02:00",
+    "raw_message": "Moi! Täällä Mika Virtanen. Etsimme bändiä Oulussa. Kyseessä on yritysjuhlat ja vieraita on noin 40. Päivä puuttuu vielä."
+  },
+  {
+    "external_id": "inq-030",
+    "received_at": "2026-03-31T13:07:09+03:00",
+    "raw_message": "Moi! Täällä Hanna Hämäläinen. Etsimme bändiä: yritysjuhlat, Joensuussa, 19.5.2026. Vieraita on noin 40."
+  },
+  {
+    "external_id": "inq-031",
+    "received_at": "2026-04-01T12:34:29+03:00",
+    "raw_message": "Hei, olen Petri Laine. Onnistuisiko keikka 8.7.2026 Lahdessa? Tilaisuus on luokkakokous ja paikalla olisi noin 50 vierasta."
+  },
+  {
+    "external_id": "inq-032",
+    "received_at": "2026-04-01T14:39:19+03:00",
+    "raw_message": "Hei! Olen Antti Saarinen. Meillä on syntymäpäivät 20.5.2026, ja vieraita tulee noin 150. Kaupunkia en vielä tiedä. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-033",
+    "received_at": "2026-04-06T09:46:05+03:00",
+    "raw_message": "Hei, olen Sami Lehtinen. Onnistuisiko keikka 4.5.2026 Oulussa? Tilaisuus on syntymäpäivät ja paikalla olisi noin 30 vierasta."
+  },
+  {
+    "external_id": "inq-034",
+    "received_at": "2026-04-07T19:12:59+03:00",
+    "raw_message": "Hei! Olen Juha Rantanen. Meillä on läksiäiset Joensuussa 5.5.2026, ja vieraita tulee noin 40. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-035",
+    "received_at": "2026-04-08T10:21:50+03:00",
+    "raw_message": "Hyvää päivää, Laura Mäkinen tässä. Tarvitsemme bilebändin Oulussa 10.6.2026. Juhla on läksiäiset, ja väkeä tulee noin 60."
+  },
+  {
+    "external_id": "inq-036",
+    "received_at": "2026-04-09T13:05:09+03:00",
+    "raw_message": "Hei! Olen Tommi Rantanen. Meillä on valmistujaiset Joensuussa 24.9.2026, ja vieraita tulee noin 80. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-037",
+    "received_at": "2026-04-13T15:20:57+03:00",
+    "raw_message": "Moi! Täällä Emilia Salminen. Etsimme bändiä: häät, Jyväskylässä, 31.8.2026. Vieraita on noin 50."
+  },
+  {
+    "external_id": "inq-038",
+    "received_at": "2026-04-18T17:30:47+03:00",
+    "raw_message": "Hei! Olen Petri Korhonen. Meillä on valmistujaiset Jyväskylässä 8.8.2026, ja vieraita tulee noin 80. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-039",
+    "received_at": "2026-04-19T16:24:49+03:00",
+    "raw_message": "Hyvää päivää, Veera Virtanen tässä. Tarvitsemme bilebändin Oulussa 18.10.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 60."
+  },
+  {
+    "external_id": "inq-040",
+    "received_at": "2026-04-22T19:27:32+03:00",
+    "raw_message": "Hei! Olen Sari Lehto. Meillä on syntymäpäivät Turussa 1.7.2026, ja vieraita tulee noin 40. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-041",
+    "received_at": "2026-04-28T09:17:28+03:00",
+    "raw_message": "Hei! Olen Marko Hämäläinen. Meillä on yritysjuhlat Oulussa 23.6.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-042",
+    "received_at": "2026-05-05T10:14:21+03:00",
+    "raw_message": "Hei! Olen Noora Laine. Meillä on valmistujaiset Oulussa 26.5.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-043",
+    "received_at": "2026-05-07T19:00:31+03:00",
+    "raw_message": "Hei! Olen Riikka Aalto. Meillä on häät Lappeenrannassa 6.8.2026, ja vieraita tulee noin 60. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-044",
+    "received_at": "2026-05-08T12:14:07+03:00",
+    "raw_message": "Hyvää päivää, Anna Korhonen tässä. Tarvitsemme bilebändin Oulussa 28.8.2026. Juhla on syntymäpäivät, ja väkeä tulee noin 150."
+  },
+  {
+    "external_id": "inq-045",
+    "received_at": "2026-05-08T18:59:06+03:00",
+    "raw_message": "Hyvää päivää, Anna Koskinen tässä. Tarvitsemme bilebändin Tampereella 6.11.2026. Juhla on valmistujaiset, ja väkeä tulee noin 40."
+  },
+  {
+    "external_id": "inq-046",
+    "received_at": "2026-05-17T18:31:46+03:00",
+    "raw_message": "Hyvää päivää, Riikka Salminen tässä. Tarvitsemme bilebändin Lahdessa 2.8.2026. Juhla on pikkujoulut, ja väkeä tulee noin 100."
+  },
+  {
+    "external_id": "inq-047",
+    "received_at": "2026-05-19T13:53:58+03:00",
+    "raw_message": "Hei! Olen Noora Rantanen. Meillä on häät Oulussa 10.11.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-048",
+    "received_at": "2026-05-25T09:55:49+03:00",
+    "raw_message": "Hyvää päivää, Juha Lahtinen tässä. Tarvitsemme bilebändin Lahdessa 22.6.2026. Juhla on häät, ja väkeä tulee noin 200."
+  },
+  {
+    "external_id": "inq-049",
+    "received_at": "2026-05-26T10:40:57+03:00",
+    "raw_message": "Hei! Olen Iida Heikkinen. Meillä on valmistujaiset Turussa 4.8.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-050",
+    "received_at": "2026-05-26T14:03:05+03:00",
+    "raw_message": "Hei! Olen Sari Lehto. Meillä on valmistujaiset Keuruulla 22.9.2026, ja vieraita tulee noin 40. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-051",
+    "received_at": "2026-05-27T16:28:56+03:00",
+    "raw_message": "Moi! Täällä Petri Laine. Etsimme bändiä: valmistujaiset, Turussa, 5.8.2026. Vieraita on noin 40."
+  },
+  {
+    "external_id": "inq-052",
+    "received_at": "2026-05-29T18:20:12+03:00",
+    "raw_message": "Hei, olen Veera Virtanen. Onnistuisiko keikka 13.11.2026 Jyväskylässä? Tilaisuus on syntymäpäivät ja paikalla olisi noin 150 vierasta."
+  },
+  {
+    "external_id": "inq-053",
+    "received_at": "2026-06-02T13:10:44+03:00",
+    "raw_message": "Hyvää päivää, Pekka Rantanen tässä. Tarvitsemme bilebändin Oulussa 1.9.2026. Juhla on valmistujaiset, ja väkeä tulee noin 60."
+  },
+  {
+    "external_id": "inq-054",
+    "received_at": "2026-06-04T10:17:28+03:00",
+    "raw_message": "Hei, olen Emilia Lehto. Onnistuisiko keikka 9.7.2026 Lappeenrannassa? Tilaisuus on syntymäpäivät ja paikalla olisi noin 40 vierasta."
+  },
+  {
+    "external_id": "inq-055",
+    "received_at": "2026-06-10T17:57:59+03:00",
+    "raw_message": "Hei, olen Riikka Lehto. Onnistuisiko keikka 26.8.2026 Lappeenrannassa? Tilaisuus on yritysjuhlat ja paikalla olisi noin 30 vierasta."
+  },
+  {
+    "external_id": "inq-056",
+    "received_at": "2026-06-10T19:07:36+03:00",
+    "raw_message": "Hyvää päivää, Sari Lehtinen tässä. Tarvitsemme bilebändin Joensuussa 21.10.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 100."
+  },
+  {
+    "external_id": "inq-057",
+    "received_at": "2026-06-11T19:27:39+03:00",
+    "raw_message": "Hyvää päivää, Emilia Hämäläinen tässä. Tarvitsemme bilebändin Lahdessa 29.10.2026. Juhla on valmistujaiset, ja väkeä tulee noin 60."
+  },
+  {
+    "external_id": "inq-058",
+    "received_at": "2026-06-17T19:27:33+03:00",
+    "raw_message": "Moi! Täällä Sami Hämäläinen. Etsimme bändiä 8.7.2026. Kyseessä on valmistujaiset ja vieraita on noin 120. Paikka on vielä auki."
+  },
+  {
+    "external_id": "inq-059",
+    "received_at": "2026-06-21T09:17:33+03:00",
+    "raw_message": "Hyvää päivää, Sari Saarinen tässä. Tarvitsemme bilebändin Helsingissä 6.9.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 40."
+  },
+  {
+    "external_id": "inq-060",
+    "received_at": "2026-06-22T09:41:17+03:00",
+    "raw_message": "Hei! Olen Veera Korhonen. Meillä on valmistujaiset 7.9.2026, ja vieraita tulee noin 50. Kaupunkia en vielä tiedä. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-061",
+    "received_at": "2026-06-29T10:55:54+03:00",
+    "raw_message": "Hyvää päivää, Riikka Aalto tässä. Tarvitsemme bilebändin Oulussa. Juhla on häät, ja väkeä tulee noin 100. Ajankohta ei ole vielä varma."
+  },
+  {
+    "external_id": "inq-062",
+    "received_at": "2026-07-01T16:59:07+03:00",
+    "raw_message": "Moi! Täällä Kalle Korhonen. Etsimme bändiä: syntymäpäivät, Joensuussa, 7.10.2026. Vieraita on noin 80."
+  },
+  {
+    "external_id": "inq-063",
+    "received_at": "2026-07-03T10:09:00+03:00",
+    "raw_message": "Moi! Täällä Juha Lahtinen. Etsimme bändiä: häät, Lappeenrannassa, 2.10.2026. Vieraita on noin 150."
+  },
+  {
+    "external_id": "inq-064",
+    "received_at": "2026-07-06T18:32:28+03:00",
+    "raw_message": "Hei, olen Antti Heikkinen. Onnistuisiko keikka 16.11.2026 Helsingissä? Tilaisuus on yritysjuhlat ja paikalla olisi noin 100 vierasta."
+  },
+  {
+    "external_id": "inq-065",
+    "received_at": "2026-07-08T16:25:38+03:00",
+    "raw_message": "Moi! Täällä Iida Koskinen. Etsimme bändiä: syntymäpäivät, Turussa, 2.12.2026. Vieraita on noin 50."
+  },
+  {
+    "external_id": "inq-066",
+    "received_at": "2026-07-13T12:23:27+03:00",
+    "raw_message": "Moi! Täällä Noora Aalto. Etsimme bändiä 10.8.2026. Kyseessä on valmistujaiset ja vieraita on noin 50. Paikka on vielä auki."
+  },
+  {
+    "external_id": "inq-067",
+    "received_at": "2026-07-13T14:30:12+03:00",
+    "raw_message": "Moi! Täällä Veera Laine. Etsimme bändiä: valmistujaiset, Oulussa, 3.8.2026. Vieraita on noin 80."
+  },
+  {
+    "external_id": "inq-068",
+    "received_at": "2026-07-14T18:08:07+03:00",
+    "raw_message": "Hyvää päivää, Jari Aalto tässä. Tarvitsemme bilebändin 1.12.2026. Juhla on valmistujaiset, ja väkeä tulee noin 80. Kaupunki tarkentuu myöhemmin."
+  },
+  {
+    "external_id": "inq-069",
+    "received_at": "2026-07-24T16:16:56+03:00",
+    "raw_message": "Hei, olen Noora Rantanen. Onnistuisiko keikka 22.1.2027 Turussa? Tilaisuus on syntymäpäivät ja paikalla olisi noin 120 vierasta."
+  },
+  {
+    "external_id": "inq-070",
+    "received_at": "2026-07-30T11:42:11+03:00",
+    "raw_message": "Hei! Olen Maija Rantanen. Meillä on yritysjuhlat Oulussa 1.10.2026, ja vieraita tulee noin 30. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-071",
+    "received_at": "2026-08-01T10:32:40+03:00",
+    "raw_message": "Moi! Täällä Tommi Lahtinen. Etsimme bändiä: yritysjuhlat, Joensuussa, 5.9.2026. Vieraita on noin 60."
+  },
+  {
+    "external_id": "inq-072",
+    "received_at": "2026-08-03T10:01:28+03:00",
+    "raw_message": "Hyvää päivää, Juha Lehto tässä. Tarvitsemme bilebändin Tampereella 2.11.2026. Juhla on häät, ja väkeä tulee noin 80."
+  },
+  {
+    "external_id": "inq-073",
+    "received_at": "2026-08-03T11:22:36+03:00",
+    "raw_message": "Hyvää päivää, Jari Hämäläinen tässä. Tarvitsemme bilebändin 18.1.2027. Juhla on ristiäiset, ja väkeä tulee noin 100. Kaupunki tarkentuu myöhemmin."
+  },
+  {
+    "external_id": "inq-074",
+    "received_at": "2026-08-05T15:13:21+03:00",
+    "raw_message": "Hei, olen Kalle Lehto. Onnistuisiko keikka 3.2.2027 Tampereella? Tilaisuus on yritysjuhlat ja paikalla olisi noin 50 vierasta."
+  },
+  {
+    "external_id": "inq-075",
+    "received_at": "2026-08-05T19:11:04+03:00",
+    "raw_message": "Hei! Olen Tommi Hämäläinen. Meillä on häät Joensuussa 16.12.2026, ja vieraita tulee noin 150. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-076",
+    "received_at": "2026-08-07T12:32:27+03:00",
+    "raw_message": "Hyvää päivää, Noora Rantanen tässä. Tarvitsemme bilebändin Turussa 27.11.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 40."
+  },
+  {
+    "external_id": "inq-077",
+    "received_at": "2026-08-07T17:24:13+03:00",
+    "raw_message": "Hei, olen Kalle Virtanen. Onnistuisiko keikka 29.1.2027? Tilaisuus on yritysjuhlat ja vieraita olisi noin 120. Kaupunkia en osaa vielä sanoa."
+  },
+  {
+    "external_id": "inq-078",
+    "received_at": "2026-08-13T12:17:48+03:00",
+    "raw_message": "Hei! Olen Sami Korhonen. Meillä on yritysjuhlat Turussa 1.10.2026, ja vieraita tulee noin 60. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-079",
+    "received_at": "2026-08-20T16:13:12+03:00",
+    "raw_message": "Hei! Olen Tommi Salminen. Meillä on syntymäpäivät Joensuussa 4.2.2027, ja vieraita tulee noin 30. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-080",
+    "received_at": "2026-08-25T10:04:57+03:00",
+    "raw_message": "Hyvää päivää, Juha Virtanen tässä. Tarvitsemme bilebändin Joensuussa 9.2.2027. Juhla on syntymäpäivät, ja väkeä tulee noin 120."
+  },
+  {
+    "external_id": "inq-081",
+    "received_at": "2026-08-26T14:34:05+03:00",
+    "raw_message": "Hei! Olen Pekka Aalto. Meillä on syntymäpäivät Keuruulla 21.10.2026, ja vieraita tulee noin 120. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-082",
+    "received_at": "2026-08-27T19:13:16+03:00",
+    "raw_message": "Hyvää päivää, Hanna Korhonen tässä. Tarvitsemme bilebändin Lappeenrannassa 19.11.2026. Juhla on syntymäpäivät, ja väkeä tulee noin 150."
+  },
+  {
+    "external_id": "inq-083",
+    "received_at": "2026-08-28T11:08:04+03:00",
+    "raw_message": "Hyvää päivää, Juha Salminen tässä. Tarvitsemme bilebändin Lahdessa 18.9.2026. Juhla on yritysjuhlat, ja väkeä tulee noin 30."
+  },
+  {
+    "external_id": "inq-084",
+    "received_at": "2026-09-03T13:03:14+03:00",
+    "raw_message": "Hei, olen Veera Virtanen. Onnistuisiko keikka 5.11.2026 Jyväskylässä? Tilaisuus on häät ja paikalla olisi noin 30 vierasta."
+  },
+  {
+    "external_id": "inq-085",
+    "received_at": "2026-09-11T13:13:48+03:00",
+    "raw_message": "Moi! Täällä Anna Mäkinen. Etsimme bändiä: luokkakokous, Tampereella, 5.2.2027. Vieraita on noin 60."
+  },
+  {
+    "external_id": "inq-086",
+    "received_at": "2026-09-14T16:07:39+03:00",
+    "raw_message": "Hei, olen Riikka Lahtinen. Onnistuisiko keikka 14.12.2026 Turussa? Tilaisuus on luokkakokous ja paikalla olisi noin 30 vierasta."
+  },
+  {
+    "external_id": "inq-087",
+    "received_at": "2026-09-15T09:18:09+03:00",
+    "raw_message": "Hei! Olen Sari Saarinen. Meillä on syntymäpäivät Tampereella 12.1.2027, ja vieraita tulee noin 40. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-088",
+    "received_at": "2026-09-16T18:38:47+03:00",
+    "raw_message": "Hei! Olen Mika Aalto. Meillä on syntymäpäivät Lahdessa 27.1.2027, ja vieraita tulee noin 80. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-089",
+    "received_at": "2026-09-17T13:07:52+03:00",
+    "raw_message": "Hei, olen Iida Virtanen. Onnistuisiko keikka 18.3.2027 Lappeenrannassa? Tilaisuus on valmistujaiset ja paikalla olisi noin 150 vierasta."
+  },
+  {
+    "external_id": "inq-090",
+    "received_at": "2026-09-22T19:19:29+03:00",
+    "raw_message": "Hei, olen Veera Saarinen. Onnistuisiko keikka 27.10.2026 Jyväskylässä? Tilaisuus on häät ja paikalla olisi noin 200 vierasta."
+  },
+  {
+    "external_id": "inq-091",
+    "received_at": "2026-09-24T12:12:44+03:00",
+    "raw_message": "Hyvää päivää, Antti Lehtinen tässä. Tarvitsemme bilebändin Helsingissä 11.3.2027. Juhla on valmistujaiset, ja väkeä tulee noin 40."
+  },
+  {
+    "external_id": "inq-092",
+    "received_at": "2026-09-27T18:00:04+03:00",
+    "raw_message": "Hei! Olen Laura Lehto. Meillä on luokkakokous Joensuussa 27.12.2026, ja vieraita tulee noin 50. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-093",
+    "received_at": "2026-09-28T11:07:33+03:00",
+    "raw_message": "Hyvää päivää, Riikka Koskinen tässä. Tarvitsemme bilebändin Keuruulla. Juhla on yritysjuhlat, ja väkeä tulee noin 150. Ajankohta ei ole vielä varma."
+  },
+  {
+    "external_id": "inq-094",
+    "received_at": "2026-10-12T11:54:36+03:00",
+    "raw_message": "Hyvää päivää, Juha Rantanen tässä. Tarvitsemme bilebändin 21.12.2026. Juhla on syntymäpäivät, ja väkeä tulee noin 120. Kaupunki tarkentuu myöhemmin."
+  },
+  {
+    "external_id": "inq-095",
+    "received_at": "2026-10-13T10:23:08+03:00",
+    "raw_message": "Hei, olen Riikka Rantanen. Onnistuisiko keikka 22.12.2026 Lappeenrannassa? Tilaisuus on valmistujaiset ja paikalla olisi noin 40 vierasta."
+  },
+  {
+    "external_id": "inq-096",
+    "received_at": "2026-10-15T19:26:33+03:00",
+    "raw_message": "Hei! Olen Jari Nieminen. Meillä on valmistujaiset Oulussa 3.12.2026, ja vieraita tulee noin 40. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-097",
+    "received_at": "2026-10-16T09:35:35+03:00",
+    "raw_message": "Hei! Olen Pekka Virtanen. Meillä on yritysjuhlat Jyväskylässä, ja vieraita tulee noin 50. Päivää ei ole vielä päätetty. Haluaisimme bilebändin soittamaan."
+  },
+  {
+    "external_id": "inq-098",
+    "received_at": "2026-10-16T11:27:02+03:00",
+    "raw_message": "Hyvää päivää, Kalle Heikkinen tässä. Tarvitsemme bilebändin Keuruulla 19.2.2027. Juhla on valmistujaiset, ja väkeä tulee noin 100."
+  },
+  {
+    "external_id": "inq-099",
+    "received_at": "2026-10-16T16:48:10+03:00",
+    "raw_message": "Moi! Täällä Tommi Aalto. Etsimme bändiä: häät, Helsingissä, 20.11.2026. Vieraita on noin 200."
+  },
+  {
+    "external_id": "inq-100",
+    "received_at": "2026-10-23T11:38:15+03:00",
+    "raw_message": "Hei! Olen Mika Rantanen. Meillä on luokkakokous Joensuussa 2.4.2027, ja vieraita tulee noin 100. Haluaisimme bilebändin soittamaan."
+  }
+]
