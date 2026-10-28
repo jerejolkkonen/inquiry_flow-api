@@ -32,3 +32,50 @@ def create_inquiry(inquiry: InquiryIn):
         "external_id": row[1],
         "processing_status": row[2],
     }
+
+@app.get("/inquiries/{external_id}")
+def get_inquiry(external_id: str):
+    with psycopg.connect("dbname=inquiry_flow") as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    i.inquiry_id,
+                    i.external_id,
+                    i.processing_status,
+                    e.event_type,
+                    e.event_city,
+                    e.event_date,
+                    e.guest_count,
+                    e.first_name,
+                    e.last_name,
+                    p.total_distance_km,
+                    p.estimated_price_eur,
+                    q.quote_status,
+                    q.offered_price_eur
+                FROM inquiries i
+                LEFT JOIN inquiry_extractions e ON e.inquiry_id = i.inquiry_id
+                LEFT JOIN price_estimates p on p.inquiry_id = i.inquiry_id
+                LEFT JOIN quotes q ON q.inquiry_id = i.inquiry_id
+                WHERE i.external_id = %s
+                """,
+                (external_id,),
+            )
+            row = cursor.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="inquiry not found")
+    return {
+        "inquiry_id": row[0],
+        "external_id": row[1],
+        "processing_status": row[2],
+        "event_type": row[3],
+        "event_city": row[4],
+        "event_date": row[5],
+        "guest_count": row[6],
+        "first_name": row[7],
+        "last_name": row[8],
+        "total_distance_km": row[9],
+        "estimated_price_eur": row[10],
+        "quote_status": row[11],
+        "offered_price_eur": row[12]
+    }

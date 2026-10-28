@@ -1,6 +1,6 @@
 # InquiryFlow API
 
-InquiryFlow API is a portfolio backend for fictional party-band gig inquiries. The messages are stored in PostgreSQL. A later background process will extract the event details and calculate a price estimate.
+InquiryFlow API is a portfolio backend for fictional party-band gig inquiries. The messages are stored in PostgreSQL. A separate command extracts the event details and calculates a price estimate.
 
 All customers, messages and events are synthetic test data.
 
@@ -8,9 +8,13 @@ All customers, messages and events are synthetic test data.
 
 - Python 3.12
 - PostgreSQL 18
-- SQL
+- FastAPI
+- psycopg
+- Google Gemini for extracting event details
+- Google Routes for driving distance
+- pytest
 
-No third-party Python packages are installed yet. The API, database access library, and import script come in later steps.
+Dependencies are listed in `requirements.txt`. API key stay in `.env` and are not committed.
 
 ## Current progress
 
@@ -18,10 +22,10 @@ No third-party Python packages are installed yet. The API, database access libra
 - [x] Save the seed data in `data/seed/inquiries.json`
 - [x] Design the database in `sql/create_tables.sql`
 - [x] Create the local database `inquiry_flow`
-- [ ] Import the JSON file into PostgreSQL
-- [ ] Receive a new inquiry through the API
-- [ ] Process pending inquiries in a background process
-- [ ] Extract event details and calculate a price estimate
+- [x] Import the JSON file into PostgreSQL
+- [x] Receive a new inquiry through the API
+- [x] Process one pending inquiry at a time
+- [x] Extract event details and calculate a price estimate when the message is complete
 
 ## Database
 
@@ -48,3 +52,52 @@ python scripts/generate_seed.py
 The script writes 100 inquiries to `data/seed/inquiries.json`. The same command always produces the same file. Each record has an `external_id`, a `received_at` timestamp, and the original `raw_message`.
 
 Arrival times fall between 6 January 2026 and 24 October 2026. Some gigs are in the past, some are still ahead, and some messages leave out the date or the city.
+
+## Install
+
+From the project folder:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+.env needs `GEMINI_API_KEY` and `GOOGLE_MAPS_API_KEY`.
+
+## Import
+
+```bash
+python scripts/import_inquiries.py
+```
+The import inserts each `external_id` once. Running it again does not create duplicates.
+
+## API
+
+Start the server in its own terminal:
+
+```bash
+python -m uvicorn main:app --reload
+```
+Open http://127.0.0.1:8000/docs
+
+`POST /inquiries` stores the original message as pending. `GET /inquiries/{external_id}` returns the inquiry, the extracted details, the price estimate, and the quote when those rows exist.
+
+## Process one inquiry
+
+In a second terminal:
+
+```bash
+python scripts/process_pending.py
+```
+The command takes the pending row with the smallest `inquiry_id`. It asks Gemini to extract the event. A complete gig inquiry is marked `processed`, then priced from the round-trip distance between Jyväskylä, Lappeenranta and the event city. The price is rounded up to the next 20 euros. A message with a missing date, city, event type, or full name is marked `needs_review` and is not priced. The command does not create a quote.
+
+Run it once per inquiry. Each run can call Gemini and Google Routes.
+
+## Tests
+
+```bash
+python -m pytest
+```
+The test checks the price rounding only. It does not call Gemini, Google Routes, or the database.
+
+
