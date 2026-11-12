@@ -14,7 +14,7 @@ All customers, messages and events are synthetic test data.
 - Google Routes for driving distance
 - pytest
 
-Dependencies are listed in `requirements.txt`. API key stay in `.env` and are not committed.
+Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are not committed.
 
 ## Current progress
 
