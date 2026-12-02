@@ -26,7 +26,7 @@ def get_route(origin, destination):
     data = response.json()
     route = data["routes"][0]
 
-    distance_km = round(route["distanceMeters"] / 1000, 1)
+    distance_km = round(route.get("distanceMeters", 0) / 1000, 1)
     duration_hours = round(int(route["duration"].replace("s", "")) / 3600, 2)
 
     return distance_km, duration_hours

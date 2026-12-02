@@ -52,7 +52,9 @@ def get_inquiry(external_id: str):
                     p.total_distance_km,
                     p.estimated_price_eur,
                     q.quote_status,
-                    q.offered_price_eur
+                    q.offered_price_eur,
+                    i.customer_id,
+                    i.attempt_count
                 FROM inquiries i
                 LEFT JOIN inquiry_extractions e ON e.inquiry_id = i.inquiry_id
                 LEFT JOIN price_estimates p on p.inquiry_id = i.inquiry_id
@@ -77,5 +79,7 @@ def get_inquiry(external_id: str):
         "total_distance_km": row[9],
         "estimated_price_eur": row[10],
         "quote_status": row[11],
-        "offered_price_eur": row[12]
+        "offered_price_eur": row[12],
+        "customer_id": row[13],
+        "attempt_count": row[14],
     }
