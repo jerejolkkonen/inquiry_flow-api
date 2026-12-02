@@ -83,16 +83,14 @@ Open http://127.0.0.1:8000/docs
 
 `POST /inquiries` stores the original message as pending. `GET /inquiries/{external_id}` returns the inquiry, the extracted details, the price estimate, and the quote when those rows exist.
 
-## Process one inquiry
+## Process pending inquiries
 
 In a second terminal:
 
 ```bash
 python scripts/process_pending.py
 ```
-The command takes the pending row with the smallest `inquiry_id`. It asks Gemini to extract the event. A complete gig inquiry is marked `processed`, then priced from the round-trip distance between Jyväskylä, Lappeenranta and the event city. The price is rounded up to the next 20 euros. A message with a missing date, city, event type, or full name is marked `needs_review` and is not priced. The command does not create a quote. If Gemini or Google Routes raises an error, the partial save is rolled back and the inquiry is marked `failed`.
-
-Run it once per inquiry. Each run can call Gemini and Google Routes.
+The command processes one pending inquiry, waits five seconds, and stops when none remain. It takes the pending row with the smallest inquiry_id. It asks Gemini to extract the event. A first name and a last name create a new customer for that inquiry. A complete gig inquiry is marked processed, then priced from the round-trip distance between Jyväskylä, Lappeenranta and the event city. A missing driving distance is stored as 0 km. The price is rounded up to the next 20 euros. A message with a missing date, city, event type, or full name is marked needs_review and is not priced. The command does not create a quote. If Gemini or Google Routes raises an error, the partial save is rolled back. The inquiry returns to pending and the attempt count increases. After three attempts it is marked failed.
 
 ## Tests
 
