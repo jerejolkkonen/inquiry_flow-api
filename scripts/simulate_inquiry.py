@@ -1,35 +1,42 @@
-import sys
-from datetime import datetime, timezone
+import random
+import argparse
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import requests
 
-if len(sys.argv) != 2:
-    print("Usage: python scripts/simulate_inquiry.py COUNT")
-    sys.exit(1)
+import generate_seed
 
-try:
-    count = int(sys.argv[1])
-except ValueError:
-    print("Count must be a whole number from 1 to 10")
-    sys.exit(1)
 
-if not 1 <= count <= 10:
-    print("Count must be a whole number from 1 to 10")
-    sys.exit(1)
+parser = argparse.ArgumentParser()
+parser.add_argument("count", type=int, choices=range(1, 11))
+count = parser.parse_args().count
 
-stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+helsinki = ZoneInfo("Europe/Helsinki")
+received_at = datetime.now(helsinki).replace(microsecond=0)
+stamp = datetime.now(ZoneInfo("UTC")).strftime("%Y%m%d%H%M%S")
 
 for index in range(1, count + 1):
+    full_name = (
+        f"{random.choice(generate_seed.first_names)} "
+        f"{random.choice(generate_seed.surnames)}"
+    )
+    event_date = (received_at + timedelta(weeks=random.randint(3, 26))).date()
+    message = generate_seed.build_message(
+        full_name,
+        generate_seed.choose_event_type(),
+        event_date,
+        random.choice(generate_seed.cities),
+        random.choice(generate_seed.guest_counts),
+    )
     response = requests.post(
         "http://127.0.0.1:8000/inquiries",
         json={
             "external_id": f"inq-sim-{stamp}-{index}",
-            "received_at": "2026-12-02T09:00:00+02:00",
-            "raw_message": (
-                "Moi! Täällä Matti Meikäläinen. Tarvitsemme bilebändin "
-                "Helsingissä 15.6.2027. Juhla on häät, ja väkeä tulee noin 80."
-            ),
+            "received_at": received_at.isoformat(timespec="seconds"),
+            "raw_message": message,
         },
     )
     print(response.status_code)
     print(response.json())
+    print(message)

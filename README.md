@@ -99,7 +99,7 @@ With the API server running in another terminal:
 ```bash
 python scripts/simulate_inquiry.py 1
 ```
-The number is how many synthetic inquiries to send, from 1 to 10. Each inquiry gets its own external_id. The script sends them to POST /inquiries and does not write to the database itself.
+The number is how many synthetic inquiries to send, from 1 to 10. Each inquiry gets its own external_id. The script sends them to POST /inquiries and does not write to the database itself. Each message has its own name, event, city, date, and guest count.
 
 ## Reports
 
