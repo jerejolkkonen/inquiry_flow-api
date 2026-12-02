@@ -114,6 +114,6 @@ psql -d inquiry_flow -f sql/reports/gigs_by_city.sql
 ```bash
 python -m pytest
 ```
-The test checks the price rounding only. It does not call Gemini, Google Routes, or the database.
+The tests check price rounding and that a count above 10 is rejected. They do not call Gemini, Google Routes, or the database.
 
 
