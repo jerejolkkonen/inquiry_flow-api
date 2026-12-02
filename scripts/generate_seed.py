@@ -4,7 +4,6 @@ from pathlib import Path
 import json
 import random
 
-random.seed(42)
 helsinki = ZoneInfo("Europe/Helsinki")
 start = datetime(2026, 1, 6, tzinfo=helsinki)
 end = datetime(2026, 10, 24, 20, tzinfo=helsinki)
@@ -120,41 +119,41 @@ def build_message(name, event_type, event_date, city, guest_count):
         detail = f"Tarvitsemme bilebändin. Juhla on {event_type}, ja väkeä tulee noin {guest_count}. Ajankohta ja kaupunki puuttuvat vielä."
     return f"Hyvää päivää, {name} tässä. {detail}"
 
+if __name__ == "__main__":
+    random.seed(42)
+    received_times = sorted(random_received_at() for _ in range(100))
+    planned = []
+    for number, received_at in enumerate(received_times, start=1):
+        external_id = f"inq-{number:03d}"
+        if random.random() < 0.1:
+            event_date = None
+        else:
+            weeks = random.randint(3, 26)
+            event_date = (received_at + timedelta(weeks=weeks)).date()
+        planned.append((external_id, received_at, event_date))
 
-received_times = sorted(random_received_at() for _ in range(100))
+    inquiries = []
+    for external_id, received_at, event_date in planned:
+        city = None if random.random() < 0.1 else random.choice(cities)
+        full_name = f"{random.choice(first_names)} {random.choice(surnames)}"
+        message = build_message(
+            full_name,
+            choose_event_type(),
+            event_date,
+            city,
+            random.choice(guest_counts),
+        )
+        inquiries.append(
+            {
+                "external_id": external_id,
+                "received_at": received_at.isoformat(timespec="seconds"),
+                "raw_message": message,
+            }
+        )
 
-planned = []
-for number, received_at in enumerate(received_times, start=1):
-    external_id = f"inq-{number:03d}"
-    if random.random() < 0.1:
-        event_date = None
-    else:
-        weeks = random.randint(3, 26)
-        event_date = (received_at + timedelta(weeks=weeks)).date()
-    planned.append((external_id, received_at, event_date))
-
-inquiries = []
-for external_id, received_at, event_date in planned:
-    city = None if random.random() < 0.1 else random.choice(cities)
-    full_name = f"{random.choice(first_names)} {random.choice(surnames)}"
-    message = build_message(
-        full_name,
-        choose_event_type(),
-        event_date,
-        city,
-        random.choice(guest_counts),
+    output_path = Path("data/seed/inquiries.json")
+    output_path.write_text(
+        json.dumps(inquiries, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
-    inquiries.append(
-        {
-            "external_id": external_id,
-            "received_at": received_at.isoformat(timespec="seconds"),
-            "raw_message": message,
-        }
-    )
-
-output_path = Path("data/seed/inquiries.json")
-output_path.write_text(
-    json.dumps(inquiries, ensure_ascii=False, indent=2) + "\n",
-    encoding="utf-8",
-)
-print(f"Wrote {len(inquiries)} inquiries to {output_path}")
+    print(f"Wrote {len(inquiries)} inquiries to {output_path}")
