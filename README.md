@@ -92,15 +92,14 @@ python scripts/process_pending.py
 ```
 The command processes one pending inquiry, waits five seconds, and stops when none remain. It takes the pending row with the smallest inquiry_id. It asks Gemini to extract the event. A first name and a last name create a new customer for that inquiry. A complete gig inquiry is marked processed, then priced from the round-trip distance between Jyväskylä, Lappeenranta and the event city. A missing driving distance is stored as 0 km. The price is rounded up to the next 20 euros. A message with a missing date, city, event type, or full name is marked needs_review and is not priced. The command does not create a quote. If Gemini or Google Routes raises an error, the partial save is rolled back. The inquiry returns to pending and the attempt count increases. After three attempts it is marked failed.
 
-## Simulate one inquiry
+## Simulate new inquiries
 
 With the API server running in another terminal:
 
 ```bash
-python scripts/simulate_inquiry.py
+python scripts/simulate_inquiry.py 1
 ```
-
-The script sends one synthetic inquiry to `POST /inquiries`. It does not write to the database itself. A repeated run with the same `external_id` returns `409`.
+The number is how many synthetic inquiries to send, from 1 to 10. Each inquiry gets its own external_id. The script sends them to POST /inquiries and does not write to the database itself.
 
 ## Reports
 
