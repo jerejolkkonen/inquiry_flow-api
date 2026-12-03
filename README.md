@@ -27,6 +27,10 @@ Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are n
 - [x] Process one pending inquiry at a time
 - [x] Extract event details and calculate a price estimate when the message is complete
 - [x] Mark a technical failure as `failed` so the same row does not block the queue
+- [x] Create a customer when the message contains a first name and a last name
+- [x] Retry a technical error and mark the inquiry `failed` after three attempts
+- [x] Report the number of priced gigs by city
+- [x] Simulate 1 to 10 new inquiries through the API
 
 ## Database
 
