@@ -13,6 +13,8 @@ CREATE TABLE inquiries (
     processing_status text NOT NULL DEFAULT 'pending',
     received_at timestamptz NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
+    attempt_count integer NOT NULL DEFAULT 0,
+    last_error text,
     CONSTRAINT inquiries_processing_status_check CHECK (
         processing_status IN (
             'pending',
@@ -21,7 +23,9 @@ CREATE TABLE inquiries (
             'needs_review',
             'failed'
         )
-    )
+    ),
+    CONSTRAINT inquiries_attempt_count_nonnegative
+        CHECK (attempt_count >= 0)
 );
 
 CREATE TABLE inquiry_extractions (

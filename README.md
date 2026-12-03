@@ -44,6 +44,7 @@ psql -d inquiry_flow -f sql/create_tables.sql
 The file creates five tables: customers, inquiries, inquiry_extractions, price_estimates, and quotes. Processing status and quote status are stored separately.
 
 Run the schema file once. If the tables already exist, PostgreSQL reports already exists.
+An existing database created before retry tracking received the same columns from `sql/migrations/001_add_retry_fields.sql`.
 
 ## Seed data
 
