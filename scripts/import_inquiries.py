@@ -7,6 +7,7 @@ inquiries = json.loads(Path("data/seed/inquiries.json").read_text(encoding="utf-
 
 with psycopg.connect("dbname=inquiry_flow") as connection:
     with connection.cursor() as cursor:
+        inserted = 0
         for inquiry in inquiries:
             cursor.execute(
                 """
@@ -16,5 +17,5 @@ with psycopg.connect("dbname=inquiry_flow") as connection:
                 """,
                 (inquiry["external_id"], inquiry["raw_message"], inquiry["received_at"]),
             )
-        cursor.execute("SELECT COUNT(*) FROM inquiries")
-        print(cursor.fetchone()[0])
+            inserted += cursor.rowcount
+        print(f"Inserted {inserted} new inquiries")

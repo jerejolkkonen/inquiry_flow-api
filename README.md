@@ -75,7 +75,7 @@ Copy .env.example to .env and fill in the two API keys. .env is not committed.
 ```bash
 python scripts/import_inquiries.py
 ```
-The import inserts each `external_id` once. Running it again does not create duplicates.
+The import inserts each `external_id` once. Running it again does not create duplicates. The command prints how many new rows it inserted.
 
 ## API
 
