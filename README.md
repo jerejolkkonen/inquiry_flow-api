@@ -64,11 +64,11 @@ Arrival times fall between 6 January 2026 and 24 October 2026. Some gigs are in 
 From the project folder:
 
 ```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
-
-.env needs `GEMINI_API_KEY` and `GOOGLE_MAPS_API_KEY`.
+Copy .env.example to .env and fill in the two API keys. .env is not committed.
 
 ## Import
 
