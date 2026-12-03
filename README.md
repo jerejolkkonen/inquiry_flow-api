@@ -121,4 +121,28 @@ python -m pytest
 ```
 The tests check price rounding and that a count above 10 is rejected. They do not call Gemini, Google Routes, or the database.
 
+## Demo
+
+Use two terminals, with the virtual environment active and the database already loaded.
+Start the API in the first terminal:
+
+```bash
+python -m uvicorn main:app --reload
+```
+
+In the second terminal, send one inquiry and process the queue:
+```bash
+python scripts/simulate_inquiry.py 1
+python scripts/process_pending.py
+```
+
+Processing calls Gemini and Google Routes. Then count the priced gigs:
+```bash
+psql -d inquiry_flow -f sql/reports/gigs_by_city.sql
+```
+The tests do not need the API server:
+```bash
+python -m pytest
+```
+
 
