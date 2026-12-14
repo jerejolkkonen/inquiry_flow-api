@@ -31,6 +31,11 @@ Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are n
 - [x] Retry a technical error and mark the inquiry `failed` after three attempts
 - [x] Report the number of priced gigs by city
 - [x] Simulate 1 to 10 new inquiries through the API
+- [x] Split the FastAPI app into routers, schemas, and a database connection
+- [x] List, filter, sort, and paginate inquiries through the API
+- [x] List customers and their inquiries through the API
+- [x] Create or update a quote through PATCH
+- [x] Return processing status and analytics through the API
 
 ## Database
 
@@ -86,7 +91,20 @@ python -m uvicorn main:app --reload
 ```
 Open http://127.0.0.1:8000/docs
 
-`POST /inquiries` stores the original message as pending. `GET /inquiries/{external_id}` returns the inquiry, the extracted details, the price estimate, and the quote when those rows exist.
+The API is split across `main.py`, `database.py`, `schemas.py`, and `routers/`.
+
+- `POST /inquiries` stores the original message as pending.
+- `GET /inquiries` lists inquiries. Optional filters: `event_city`, `event_type`, `processing_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`. Pagination: `limit` and `offset`. Sort: `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`.
+- `GET /inquiries/{external_id}` returns one inquiry with extracted details, the price estimate, and the quote when those rows exist.
+- `PATCH /inquiries/{external_id}/quote` creates or updates the quote status and offered price. It does not change the price estimate.
+- `GET /customers` lists customers.
+- `GET /customers/{customer_id}/inquiries` lists inquiries for one customer.
+- `GET /status` counts inquiries by processing status.
+- `GET /analytics/gigs-by-city` counts priced gigs by city.
+- `GET /analytics/price-summary` returns the count, average, and total of price estimates.
+- `GET /analytics/gigs-by-event-type` counts priced gigs by event type.
+- `GET /analytics/inquiries-by-month` counts inquiries by arrival month.
+- `GET /analytics/acceptance-rate` returns accepted quotes, rejected quotes, and the acceptance rate. The rate is null when no quote has been accepted or rejected.
 
 ## Process pending inquiries
 
@@ -113,6 +131,8 @@ Count priced gigs by city:
 ```bash
 psql -d inquiry_flow -f sql/reports/gigs_by_city.sql
 ```
+
+Processing status counts are also available from `GET /status`. Priced gigs by city are also available from `GET /analytics/gigs-by-city`.
 
 ## Tests
 
@@ -144,5 +164,3 @@ The tests do not need the API server:
 ```bash
 python -m pytest
 ```
-
-
