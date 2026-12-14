@@ -205,3 +205,32 @@ def update_quote(external_id: str, quote: QuoteUpdate):
         "quote_status": row[0],
         "offered_price_eur": row[1],
     }
+
+@router.post("/inquiries/{external_id}/retry")
+def retry_inquiry(external_id: str):
+    with connect() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE inquiries
+                SET processing_status = 'pending',
+                    attempt_count = 0,
+                    last_error = NULL
+                WHERE external_id = %s
+                  AND processing_status = 'failed'
+                RETURNING inquiry_id, external_id, processing_status, attempt_count
+                """,
+                (external_id,),
+            )
+            row = cursor.fetchone()
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail="failed inquiry not found",
+        )
+    return {
+        "inquiry_id": row[0],
+        "external_id": row[1],
+        "processing_status": row[2],
+        "attempt_count": row[3],
+    }

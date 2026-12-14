@@ -13,6 +13,7 @@ All customers, messages and events are synthetic test data.
 - Google Gemini for extracting event details
 - Google Routes for driving distance
 - pytest
+- Streamlit
 
 Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are not committed.
 
@@ -36,6 +37,8 @@ Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are n
 - [x] List customers and their inquiries through the API
 - [x] Create or update a quote through PATCH
 - [x] Return processing status and analytics through the API
+- [x] Retry a failed inquiry through the API
+- [x] Browse inquiries, customers, analytics, and queue status in Streamlit
 
 ## Database
 
@@ -105,6 +108,22 @@ The API is split across `main.py`, `database.py`, `schemas.py`, and `routers/`.
 - `GET /analytics/gigs-by-event-type` counts priced gigs by event type.
 - `GET /analytics/inquiries-by-month` counts inquiries by arrival month.
 - `GET /analytics/acceptance-rate` returns accepted quotes, rejected quotes, and the acceptance rate. The rate is null when no quote has been accepted or rejected.
+
+## User interface
+
+With the API server running:
+```bash
+streamlit run ui.py
+```
+Open http://localhost:8501
+
+The pages call the FastAPI routes over HTTP. They do not connect to PostgreSQL.
+
+Tarjouspyynnöt lists and filters inquiries.
+Yleiskatsaus shows processing counts and the price summary.
+Asiakkaat lists customers and their inquiries.
+Analytiikka shows city, event type, month, and acceptance-rate reports.
+Tila shows the queue and can retry a failed inquiry.
 
 ## Process pending inquiries
 
