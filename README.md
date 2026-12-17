@@ -97,7 +97,7 @@ Open http://127.0.0.1:8000/docs
 The API is split across `main.py`, `database.py`, `schemas.py`, and `routers/`.
 
 - `POST /inquiries` stores the original message as pending.
-- `GET /inquiries` lists inquiries. Optional filters: `event_city`, `event_type`, `processing_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`. Pagination: `limit` and `offset`. Sort: `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`.
+- `GET /inquiries` lists inquiries. Optional filters: `event_city`, `event_type`, `processing_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`. The city filter ignores letter case. Pagination: `limit` and `offset`. Sort: `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`.
 - `GET /inquiries/{external_id}` returns one inquiry with extracted details, the price estimate, and the quote when those rows exist.
 - `PATCH /inquiries/{external_id}/quote` creates or updates the quote status and offered price. It does not change the price estimate.
 - `GET /customers` lists customers.
@@ -113,16 +113,16 @@ The API is split across `main.py`, `database.py`, `schemas.py`, and `routers/`.
 
 With the API server running:
 ```bash
-streamlit run ui.py
+streamlit run Tarjouspyynnot.py
 ```
 Open http://localhost:8501
 
 The pages call the FastAPI routes over HTTP. They do not connect to PostgreSQL.
 
-Tarjouspyynnöt lists and filters inquiries.
-Yleiskatsaus shows processing counts and the price summary.
+Tarjouspyynnöt lists and filters inquiries. Selecting a row shows that inquiry's quote. The offered price can be typed or copied from the price estimate, and the quote status can be set. Saving calls `PATCH /inquiries/{external_id}/quote`.
+Yleiskatsaus shows processing counts and the price summary as tables.
 Asiakkaat lists customers and their inquiries.
-Analytiikka shows city, event type, month, and acceptance-rate reports.
+Analytiikka shows city, event type, month, and acceptance-rate reports as tables.
 Tila shows the queue and can retry a failed inquiry.
 
 ## Process pending inquiries
@@ -158,7 +158,7 @@ Processing status counts are also available from `GET /status`. Priced gigs by c
 ```bash
 python -m pytest
 ```
-The tests check price rounding and that a count above 10 is rejected. They do not call Gemini, Google Routes, or the database.
+The tests check price rounding, that a simulator count above 10 is rejected, and that the API returns status counts, finds `inq-007`, and rejects retrying a processed inquiry. They do not call Gemini or Google Routes. The API tests need the local database `inquiry_flow`. They do not need the uvicorn server.
 
 ## Demo
 

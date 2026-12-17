@@ -23,4 +23,11 @@ else:
     st.subheader("Pyynnöt kuukausittain")
     st.dataframe(month.json())
     st.subheader("Hyväksymisaste")
-    st.json(rate.json())
+    summary = rate.json()
+    st.dataframe(
+        [
+            {"tunnusluku": "Hyväksytty", "arvo": summary["accepted"]},
+            {"tunnusluku": "Hylätty", "arvo": summary["rejected"]},
+            {"tunnusluku": "Hyväksymisaste", "arvo": summary["acceptance_rate"]},
+        ]
+    )

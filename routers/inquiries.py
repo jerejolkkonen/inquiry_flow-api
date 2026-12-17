@@ -95,7 +95,7 @@ def list_inquiries(
     conditions = []
     params = []
     if event_city is not None:
-        conditions.append("e.event_city = %s")
+        conditions.append("LOWER(e.event_city) = LOWER(%s)")
         params.append(event_city)
     if event_type is not None:
         conditions.append("e.event_type = %s")

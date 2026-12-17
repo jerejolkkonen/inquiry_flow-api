@@ -14,4 +14,11 @@ else:
     st.subheader("Käsittelyn tilat")
     st.dataframe(status.json()["processing_status"])
     st.subheader("Hinnoitellut keikat")
-    st.json(prices.json())
+    summary = prices.json()
+    st.dataframe(
+        [
+            {"tunnusluku": "Keikkoja", "arvo": summary["priced_gigs"]},
+            {"tunnusluku": "Keskihinta (€)", "arvo": summary["average_price_eur"]},
+            {"tunnusluku": "Yhteensä (€)", "arvo": summary["total_price_eur"]},
+        ]
+    )
