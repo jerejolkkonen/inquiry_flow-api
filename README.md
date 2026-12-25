@@ -76,7 +76,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
-Copy .env.example to .env and fill in the two API keys. .env is not committed.
+Create a .env file with GEMINI_API_KEY and GOOGLE_MAPS_API_KEY. .env is not committed.
 
 ## Import
 

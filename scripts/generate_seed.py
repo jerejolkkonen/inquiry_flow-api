@@ -49,15 +49,14 @@ surnames = [
 ]
 specific_events = ["häät", "syntymäpäivät", "yritysjuhlat", "valmistujaiset"]
 other_events = ["polttarit", "pikkujoulut", "ristiäiset", "läksiäiset", "luokkakokous"]
+cities = ["Helsingissä", "Jyväskylässä", "Tampereella", "Turussa", "Oulussa", "Lahdessa", "Lappeenrannassa", "Joensuussa", "Keuruulla"]
+guest_counts = [30, 40, 50, 60, 80, 100, 120, 150, 200]
 
 def choose_event_type():
     if random.random() < 0.2:
         return random.choice(other_events)
     return random.choice(specific_events)
     
-cities = ["Helsingissä", "Jyväskylässä", "Tampereella", "Turussa", "Oulussa", "Lahdessa", "Lappeenrannassa", "Joensuussa", "Keuruulla"]
-guest_counts = [30, 40, 50, 60, 80, 100, 120, 150, 200]
-
 
 def random_received_at():
     while True:
