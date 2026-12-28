@@ -52,23 +52,20 @@ CREATE TABLE inquiry_extractions (
 CREATE TABLE price_estimates (
     price_estimate_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     inquiry_id bigint NOT NULL UNIQUE REFERENCES inquiries (inquiry_id),
-    total_distance_km numeric(8, 1) NOT NULL,
+    total_distance_km integer NOT NULL,
     estimated_price_eur numeric (10, 2) NOT NULL
 );
 
 CREATE TABLE quotes (
     quote_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     inquiry_id bigint NOT NULL UNIQUE REFERENCES inquiries (inquiry_id),
-    quote_status text NOT NULL DEFAULT 'not_created',
+    quote_status text NOT NULL,
     offered_price_eur numeric(10, 2),
     CONSTRAINT quotes_quote_status_check CHECK (
         quote_status IN (
-            'not_created',
-            'draft',
             'sent',
             'accepted',
-            'rejected',
-            'expired'
+            'rejected'
         )
     )
 );

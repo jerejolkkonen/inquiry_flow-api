@@ -56,7 +56,7 @@ def choose_event_type():
     if random.random() < 0.2:
         return random.choice(other_events)
     return random.choice(specific_events)
-    
+
 
 def random_received_at():
     while True:
@@ -150,7 +150,7 @@ if __name__ == "__main__":
             }
         )
 
-    output_path = Path("data/seed/inquiries.json")
+    output_path = Path(__file__).resolve().parents[1] / "data" / "seed" / "inquiries.json"
     output_path.write_text(
         json.dumps(inquiries, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

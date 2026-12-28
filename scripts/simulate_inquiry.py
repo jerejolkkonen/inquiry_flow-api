@@ -1,12 +1,20 @@
-import random
 import argparse
+import random
+import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
 
-import generate_seed
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parent
+for path in (ROOT, SCRIPTS):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
+import generate_seed
+from settings import API_URL, REQUEST_TIMEOUT
 
 parser = argparse.ArgumentParser()
 parser.add_argument("count", type=int, choices=range(1, 11))
@@ -29,11 +37,12 @@ for _ in range(count):
         random.choice(generate_seed.guest_counts),
     )
     response = requests.post(
-        "http://127.0.0.1:8000/inquiries",
+        f"{API_URL}/inquiries",
         json={
             "received_at": received_at.isoformat(timespec="seconds"),
             "raw_message": message,
         },
+        timeout=REQUEST_TIMEOUT,
     )
     print(response.status_code)
     print(response.json())

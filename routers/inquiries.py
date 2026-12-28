@@ -1,12 +1,51 @@
-from fastapi import APIRouter, HTTPException
-
-from database import connect
-from maps_service import get_route
-from pricing import ORIGINS, calculate_price
-from schemas import InquiryIn, QuoteUpdate, ReviewUpdate
 from datetime import date
 
+from fastapi import APIRouter, HTTPException, Query
+from psycopg.rows import dict_row
+
+from database import connect
+from maps_service import RouteError
+from pricing import estimate_for_city
+from schemas import (
+    InquiryCreated,
+    InquiryDeleted,
+    InquiryDetail,
+    InquiryIn,
+    InquiryListItem,
+    InquiryRetried,
+    QuoteSaved,
+    QuoteUpdate,
+    ReviewSaved,
+    ReviewUpdate,
+)
+
 router = APIRouter()
+
+LIST_COLUMNS = """
+    i.inquiry_id,
+    i.external_id,
+    i.processing_status,
+    e.event_type,
+    e.event_city,
+    e.event_date,
+    e.guest_count,
+    e.first_name,
+    e.last_name,
+    p.total_distance_km,
+    p.estimated_price_eur,
+    q.quote_status,
+    q.offered_price_eur,
+    i.customer_id,
+    i.attempt_count
+"""
+
+SORT_COLUMNS = {
+    "inquiry_id": "i.inquiry_id",
+    "received_at": "i.received_at",
+    "event_date": "e.event_date",
+    "estimated_price_eur": "p.estimated_price_eur",
+}
+
 
 def next_external_id(cursor):
     # The lock stops two simultaneous requests from getting the same number.
@@ -14,17 +53,40 @@ def next_external_id(cursor):
     # Numbers 1-100 are reserved for the seed data.
     cursor.execute(
         """
-        SELECT GREATEST(MAX(SUBSTRING(external_id FROM 5)::bigint), 100) + 1
+        SELECT GREATEST(MAX(SUBSTRING(external_id FROM 5)::bigint), 100) + 1 AS next_id
         FROM inquiries
         WHERE external_id ~ '^inq-[0-9]+$'
         """
     )
-    return f"inq-{cursor.fetchone()[0]:03d}"
+    return f"inq-{cursor.fetchone()['next_id']:03d}"
 
-@router.post("/inquiries")
+
+def empty_to_none(value):
+    if value is None:
+        return None
+    text = value.strip()
+    return text or None
+
+
+def delete_unused_customer(cursor, customer_id):
+    if customer_id is None:
+        return
+    cursor.execute(
+        """
+        DELETE FROM customers
+        WHERE customer_id = %s
+          AND NOT EXISTS (
+              SELECT 1 FROM inquiries WHERE customer_id = %s
+          )
+        """,
+        (customer_id, customer_id),
+    )
+
+
+@router.post("/inquiries", status_code=201, response_model=InquiryCreated)
 def create_inquiry(inquiry: InquiryIn):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             external_id = inquiry.external_id or next_external_id(cursor)
             cursor.execute(
                 """
@@ -38,40 +100,23 @@ def create_inquiry(inquiry: InquiryIn):
             row = cursor.fetchone()
     if row is None:
         raise HTTPException(status_code=409, detail="external_id already exists")
-    return {
-        "inquiry_id": row[0],
-        "external_id": row[1],
-        "processing_status": row[2],
-    }
+    return row
 
-@router.get("/inquiries/{external_id}")
+
+@router.get("/inquiries/{external_id}", response_model=InquiryDetail)
 def get_inquiry(external_id: str):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                """
+                f"""
                 SELECT
-                    i.inquiry_id,
-                    i.external_id,
-                    i.processing_status,
-                    e.event_type,
-                    e.event_city,
-                    e.event_date,
-                    e.guest_count,
-                    e.first_name,
-                    e.last_name,
-                    p.total_distance_km,
-                    p.estimated_price_eur,
-                    q.quote_status,
-                    q.offered_price_eur,
-                    i.customer_id,
-                    i.attempt_count,
+                    {LIST_COLUMNS},
                     i.raw_message,
                     i.last_error,
                     e.is_gig_inquiry
                 FROM inquiries i
                 LEFT JOIN inquiry_extractions e ON e.inquiry_id = i.inquiry_id
-                LEFT JOIN price_estimates p on p.inquiry_id = i.inquiry_id
+                LEFT JOIN price_estimates p ON p.inquiry_id = i.inquiry_id
                 LEFT JOIN quotes q ON q.inquiry_id = i.inquiry_id
                 WHERE i.external_id = %s
                 """,
@@ -80,44 +125,29 @@ def get_inquiry(external_id: str):
             row = cursor.fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="inquiry not found")
-    return {
-        "inquiry_id": row[0],
-        "external_id": row[1],
-        "processing_status": row[2],
-        "event_type": row[3],
-        "event_city": row[4],
-        "event_date": row[5],
-        "guest_count": row[6],
-        "first_name": row[7],
-        "last_name": row[8],
-        "total_distance_km": row[9],
-        "estimated_price_eur": row[10],
-        "quote_status": row[11],
-        "offered_price_eur": row[12],
-        "customer_id": row[13],
-        "attempt_count": row[14],
-        "raw_message": row[15],
-        "last_error": row[16],
-        "is_gig_inquiry": row[17],
-    }
+    return row
 
-@router.get("/inquiries")
+
+@router.get("/inquiries", response_model=list[InquiryListItem])
 def list_inquiries(
     event_city: str | None = None,
     event_type: str | None = None,
     processing_status: str | None = None,
-    limit: int = 20,
-    offset: int= 0,
+    limit: int = Query(20, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
     sort: str = "inquiry_id",
     min_price: float | None = None,
     max_price: float | None = None,
     event_date_from: date | None = None,
     event_date_to: date | None = None,
     event_year: int | None = None,
-    event_month: int | None = None,
-    event_day: int | None = None,
+    event_month: int | None = Query(None, ge=1, le=12),
+    event_day: int | None = Query(None, ge=1, le=31),
     quote_status: str | None = None,
 ):
+    if sort not in SORT_COLUMNS:
+        raise HTTPException(status_code=400, detail="invalid sort")
+
     conditions = []
     params = []
     if event_city is not None:
@@ -159,38 +189,18 @@ def list_inquiries(
     where = ""
     if conditions:
         where = "WHERE " + " AND ".join(conditions)
-    params.append(limit)
-    params.append(offset)
-    sort_columns = {
-        "inquiry_id": "i.inquiry_id",
-        "received_at": "i.received_at",
-        "event_date": "e.event_date",
-        "estimated_price_eur": "p.estimated_price_eur",
-    }
-    order_by = sort_columns.get(sort, "i.inquiry_id")
+    params.extend([limit, offset])
+    order_by = SORT_COLUMNS[sort]
+
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 f"""
                 SELECT
-                    i.inquiry_id,
-                    i.external_id,
-                    i.processing_status,
-                    e.event_type,
-                    e.event_city,
-                    e.event_date,
-                    e.guest_count,
-                    e.first_name,
-                    e.last_name,
-                    p.total_distance_km,
-                    p.estimated_price_eur,
-                    q.quote_status,
-                    q.offered_price_eur,
-                    i.customer_id,
-                    i.attempt_count
+                    {LIST_COLUMNS}
                 FROM inquiries i
                 LEFT JOIN inquiry_extractions e ON e.inquiry_id = i.inquiry_id
-                LEFT JOIN price_estimates p on p.inquiry_id = i.inquiry_id
+                LEFT JOIN price_estimates p ON p.inquiry_id = i.inquiry_id
                 LEFT JOIN quotes q ON q.inquiry_id = i.inquiry_id
                 {where}
                 ORDER BY {order_by}, i.inquiry_id
@@ -198,61 +208,49 @@ def list_inquiries(
                 """,
                 params,
             )
-            rows = cursor.fetchall()
-    return [
-        {
-            "inquiry_id": row[0],
-            "external_id": row[1],
-            "processing_status": row[2],
-            "event_type": row[3],
-            "event_city": row[4],
-            "event_date": row[5],
-            "guest_count": row[6],
-            "first_name": row[7],
-            "last_name": row[8],
-            "total_distance_km": row[9],
-            "estimated_price_eur": row[10],
-            "quote_status": row[11],
-            "offered_price_eur": row[12],
-            "customer_id": row[13],
-            "attempt_count": row[14],
-        }
-        for row in rows
-    ]
+            return cursor.fetchall()
 
-@router.patch("/inquiries/{external_id}/quote")
+
+@router.patch("/inquiries/{external_id}/quote", response_model=QuoteSaved)
 def update_quote(external_id: str, quote: QuoteUpdate):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT inquiry_id, processing_status
+                FROM inquiries
+                WHERE external_id = %s
+                """,
+                (external_id,),
+            )
+            inquiry = cursor.fetchone()
+            if inquiry is None:
+                raise HTTPException(status_code=404, detail="inquiry not found")
+            if inquiry["processing_status"] != "processed":
+                raise HTTPException(
+                    status_code=409,
+                    detail="quote can only be saved for a processed inquiry",
+                )
             cursor.execute(
                 """
                 INSERT INTO quotes (inquiry_id, quote_status, offered_price_eur)
-                SELECT inquiry_id, %s, %s
-                FROM inquiries
-                WHERE external_id = %s
+                VALUES (%s, %s, %s)
                 ON CONFLICT (inquiry_id) DO UPDATE
                 SET quote_status = EXCLUDED.quote_status,
                     offered_price_eur = EXCLUDED.offered_price_eur
                 RETURNING quote_status, offered_price_eur
                 """,
-                (quote.quote_status, quote.offered_price_eur, external_id),
+                (inquiry["inquiry_id"], quote.quote_status, quote.offered_price_eur),
             )
             row = cursor.fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="inquiry not found")
     return {
         "external_id": external_id,
-        "quote_status": row[0],
-        "offered_price_eur": row[1],
+        "quote_status": row["quote_status"],
+        "offered_price_eur": row["offered_price_eur"],
     }
 
-def empty_to_none(value):
-    if value is None:
-        return None
-    text = value.strip()
-    return text or None
 
-@router.patch("/inquiries/{external_id}/review")
+@router.patch("/inquiries/{external_id}/review", response_model=ReviewSaved)
 def review_inquiry(external_id: str, review: ReviewUpdate):
     first_name = empty_to_none(review.first_name)
     last_name = empty_to_none(review.last_name)
@@ -269,10 +267,10 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
     status = "processed" if complete else "needs_review"
 
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT inquiry_id, customer_id, processing_status
+                SELECT inquiry_id, processing_status
                 FROM inquiries
                 WHERE external_id = %s
                 """,
@@ -281,13 +279,45 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
             inquiry = cursor.fetchone()
             if inquiry is None:
                 raise HTTPException(status_code=404, detail="inquiry not found")
-            inquiry_id, customer_id, processing_status = inquiry
-            if processing_status != "needs_review":
+            if inquiry["processing_status"] != "needs_review":
                 raise HTTPException(
                     status_code=409,
                     detail="inquiry is not waiting for review",
                 )
 
+    total_distance_km = None
+    price = None
+    if complete:
+        try:
+            total_distance_km, price = estimate_for_city(event_city)
+        except RouteError:
+            raise HTTPException(
+                status_code=502,
+                detail="driving distance could not be calculated",
+            )
+
+    with connect() as connection:
+        with connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT inquiry_id, customer_id, processing_status
+                FROM inquiries
+                WHERE external_id = %s
+                FOR UPDATE
+                """,
+                (external_id,),
+            )
+            inquiry = cursor.fetchone()
+            if inquiry is None:
+                raise HTTPException(status_code=404, detail="inquiry not found")
+            if inquiry["processing_status"] != "needs_review":
+                raise HTTPException(
+                    status_code=409,
+                    detail="inquiry is not waiting for review",
+                )
+
+            inquiry_id = inquiry["inquiry_id"]
+            customer_id = inquiry["customer_id"]
             cursor.execute(
                 """
                 UPDATE inquiry_extractions
@@ -311,6 +341,11 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
                     inquiry_id,
                 ),
             )
+            if cursor.rowcount != 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail="inquiry details are missing",
+                )
 
             if first_name is not None and last_name is not None:
                 if customer_id is None:
@@ -322,7 +357,7 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
                         """,
                         (first_name, last_name),
                     )
-                    customer_id = cursor.fetchone()[0]
+                    customer_id = cursor.fetchone()["customer_id"]
                     cursor.execute(
                         """
                         UPDATE inquiries
@@ -341,23 +376,7 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
                         (first_name, last_name, customer_id),
                     )
 
-            price = None
             if complete:
-                try:
-                    total_one_way_km = 0
-                    for origin in ORIGINS:
-                        km, _hours = get_route(
-                            f"{origin}, Finland",
-                            f"{event_city}, Finland",
-                        )
-                        total_one_way_km += km
-                    total_distance_km = round(2 * total_one_way_km, 1)
-                    price = calculate_price(total_distance_km)
-                except Exception:
-                    raise HTTPException(
-                        status_code=502,
-                        detail="driving distance could not be calculated",
-                    )
                 cursor.execute(
                     """
                     INSERT INTO price_estimates (
@@ -387,10 +406,11 @@ def review_inquiry(external_id: str, review: ReviewUpdate):
         "estimated_price_eur": price,
     }
 
-@router.delete("/inquiries/{external_id}")
+
+@router.delete("/inquiries/{external_id}", response_model=InquiryDeleted)
 def delete_inquiry(external_id: str):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT inquiry_id, customer_id
@@ -402,7 +422,8 @@ def delete_inquiry(external_id: str):
             inquiry = cursor.fetchone()
             if inquiry is None:
                 raise HTTPException(status_code=404, detail="inquiry not found")
-            inquiry_id, customer_id = inquiry
+            inquiry_id = inquiry["inquiry_id"]
+            customer_id = inquiry["customer_id"]
             for table in ("quotes", "price_estimates", "inquiry_extractions"):
                 cursor.execute(
                     f"DELETE FROM {table} WHERE inquiry_id = %s",
@@ -412,23 +433,14 @@ def delete_inquiry(external_id: str):
                 "DELETE FROM inquiries WHERE inquiry_id = %s",
                 (inquiry_id,),
             )
-            if customer_id is not None:
-                cursor.execute(
-                    """
-                    DELETE FROM customers
-                    WHERE customer_id = %s
-                      AND NOT EXISTS (
-                          SELECT 1 FROM inquiries WHERE customer_id = %s
-                      )
-                    """,
-                    (customer_id, customer_id),
-                )
+            delete_unused_customer(cursor, customer_id)
     return {"external_id": external_id, "deleted": True}
 
-@router.post("/inquiries/{external_id}/retry")
+
+@router.post("/inquiries/{external_id}/retry", response_model=InquiryRetried)
 def retry_inquiry(external_id: str):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT inquiry_id, customer_id, processing_status
@@ -438,12 +450,15 @@ def retry_inquiry(external_id: str):
                 (external_id,),
             )
             inquiry = cursor.fetchone()
-            if inquiry is None or inquiry[2] != "failed":
+            if inquiry is None:
+                raise HTTPException(status_code=404, detail="inquiry not found")
+            if inquiry["processing_status"] != "failed":
                 raise HTTPException(
-                    status_code=404,
+                    status_code=409,
                     detail="inquiry cannot be returned to the queue",
                 )
-            inquiry_id, customer_id, _status = inquiry
+            inquiry_id = inquiry["inquiry_id"]
+            customer_id = inquiry["customer_id"]
             cursor.execute(
                 "DELETE FROM price_estimates WHERE inquiry_id = %s",
                 (inquiry_id,),
@@ -465,20 +480,5 @@ def retry_inquiry(external_id: str):
                 (inquiry_id,),
             )
             row = cursor.fetchone()
-            if customer_id is not None:
-                cursor.execute(
-                    """
-                    DELETE FROM customers
-                    WHERE customer_id = %s
-                      AND NOT EXISTS (
-                          SELECT 1 FROM inquiries WHERE customer_id = %s
-                      )
-                    """,
-                    (customer_id, customer_id),
-                )
-    return {
-        "inquiry_id": row[0],
-        "external_id": row[1],
-        "processing_status": row[2],
-        "attempt_count": row[3],
-    }
+            delete_unused_customer(cursor, customer_id)
+    return row

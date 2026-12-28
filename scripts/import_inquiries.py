@@ -1,11 +1,17 @@
 import json
+import sys
 from pathlib import Path
 
-import psycopg
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-inquiries = json.loads(Path("data/seed/inquiries.json").read_text(encoding="utf-8"))
+from database import connect
 
-with psycopg.connect("dbname=inquiry_flow") as connection:
+SEED_PATH = ROOT / "data" / "seed" / "inquiries.json"
+inquiries = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+
+with connect() as connection:
     with connection.cursor() as cursor:
         inserted = 0
         for inquiry in inquiries:

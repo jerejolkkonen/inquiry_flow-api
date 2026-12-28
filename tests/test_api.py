@@ -8,6 +8,28 @@ from main import app
 
 client = TestClient(app)
 
+
+def delete_inquiry_rows(inquiry_id):
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT customer_id FROM inquiries WHERE inquiry_id = %s",
+            (inquiry_id,),
+        ).fetchone()
+        if row is None:
+            return
+        customer_id = row[0]
+        for table in ("quotes", "price_estimates", "inquiry_extractions", "inquiries"):
+            connection.execute(
+                f"DELETE FROM {table} WHERE inquiry_id = %s",
+                (inquiry_id,),
+            )
+        if customer_id is not None:
+            connection.execute(
+                "DELETE FROM customers WHERE customer_id = %s",
+                (customer_id,),
+            )
+
+
 @pytest.fixture
 def review_inquiry_id():
     """Create one needs_review inquiry without a city and delete it after the test."""
@@ -34,48 +56,46 @@ def review_inquiry_id():
         )
 
     yield external_id
+    delete_inquiry_rows(inquiry_id)
 
-    with connect() as connection:
-        row = connection.execute(
-            "SELECT customer_id FROM inquiries WHERE inquiry_id = %s",
-            (inquiry_id,),
-        ).fetchone()
-        if row is None:
-            return
-        customer_id = row[0]
-        for table in ("quotes", "price_estimates", "inquiry_extractions", "inquiries"):
-            connection.execute(
-                f"DELETE FROM {table} WHERE inquiry_id = %s",
-                (inquiry_id,),
-            )
-        if customer_id is not None:
-            connection.execute(
-                "DELETE FROM customers WHERE customer_id = %s",
-                (customer_id,),
-            )
 
 @pytest.fixture
 def processed_inquiry_id():
     """Create one processed inquiry and delete it after the test."""
     external_id = f"test-{uuid4()}"
     with connect() as connection:
-        connection.execute(
+        inquiry_id = connection.execute(
             """
             INSERT INTO inquiries (
                 external_id, raw_message, received_at, processing_status
             )
             VALUES (%s, 'Test message', now(), 'processed')
+            RETURNING inquiry_id
             """,
             (external_id,),
+        ).fetchone()[0]
+        connection.execute(
+            """
+            INSERT INTO inquiry_extractions (
+                inquiry_id, is_gig_inquiry, event_type, event_date, event_city
+            )
+            VALUES (%s, true, 'Häät', '2031-03-09', 'Tampere')
+            """,
+            (inquiry_id,),
+        )
+        connection.execute(
+            """
+            INSERT INTO price_estimates (
+                inquiry_id, total_distance_km, estimated_price_eur
+            )
+            VALUES (%s, 400, 1580)
+            """,
+            (inquiry_id,),
         )
 
     yield external_id
+    delete_inquiry_rows(inquiry_id)
 
-    with connect() as connection:
-        connection.execute(
-            "DELETE FROM inquiries WHERE external_id = %s",
-            (external_id,),
-        )
 
 def test_status_returns_processing_counts():
     response = client.get("/status")
@@ -86,6 +106,7 @@ def test_status_returns_processing_counts():
     assert "quote_status" in body
     assert isinstance(body["quote_status"], list)
 
+
 def test_get_inquiry_finds_the_created_inquiry(processed_inquiry_id):
     response = client.get(f"/inquiries/{processed_inquiry_id}")
     assert response.status_code == 200
@@ -93,9 +114,11 @@ def test_get_inquiry_finds_the_created_inquiry(processed_inquiry_id):
     assert body["external_id"] == processed_inquiry_id
     assert body["raw_message"]
 
+
 def test_retry_rejects_a_processed_inquiry(processed_inquiry_id):
     response = client.post(f"/inquiries/{processed_inquiry_id}/retry")
-    assert response.status_code == 404
+    assert response.status_code == 409
+
 
 def test_review_rejects_a_processed_inquiry(processed_inquiry_id):
     response = client.patch(
@@ -104,9 +127,19 @@ def test_review_rejects_a_processed_inquiry(processed_inquiry_id):
     )
     assert response.status_code == 409
 
+
 def test_retry_rejects_an_inquiry_waiting_for_review(review_inquiry_id):
     response = client.post(f"/inquiries/{review_inquiry_id}/retry")
-    assert response.status_code == 404
+    assert response.status_code == 409
+
+
+def test_quote_rejects_an_inquiry_waiting_for_review(review_inquiry_id):
+    response = client.patch(
+        f"/inquiries/{review_inquiry_id}/quote",
+        json={"quote_status": "sent", "offered_price_eur": 1600},
+    )
+    assert response.status_code == 409
+
 
 @pytest.mark.parametrize(
     "filters, found",
@@ -126,10 +159,11 @@ def test_date_filters(review_inquiry_id, filters, found):
     ids = [row["external_id"] for row in response.json()]
     assert (review_inquiry_id in ids) == found
 
+
 def test_complete_review_is_priced(review_inquiry_id, monkeypatch):
     # Replace Google Routes: each origin is 100 km away, so the round trips total 400 km.
     monkeypatch.setattr(
-        "routers.inquiries.get_route",
+        "pricing.get_route",
         lambda origin, destination: (100, 1.5),
     )
     response = client.patch(
@@ -149,34 +183,36 @@ def test_complete_review_is_priced(review_inquiry_id, monkeypatch):
     saved = client.get(f"/inquiries/{review_inquiry_id}").json()
     assert saved["processing_status"] == "processed"
     assert saved["event_city"] == "Tampere"
-    assert float(saved["total_distance_km"]) == 400
+    assert saved["total_distance_km"] == 400
     assert float(saved["estimated_price_eur"]) == 1580
 
-def test_quote_status_filter(review_inquiry_id):
+
+def test_quote_status_filter(processed_inquiry_id):
     missing = client.get(
         "/inquiries",
         params={"quote_status": "none", "limit": 1000},
     )
     assert missing.status_code == 200
-    assert review_inquiry_id in [row["external_id"] for row in missing.json()]
+    assert processed_inquiry_id in [row["external_id"] for row in missing.json()]
 
     saved = client.patch(
-        f"/inquiries/{review_inquiry_id}/quote",
-        json={"quote_status": "draft", "offered_price_eur": 1600},
+        f"/inquiries/{processed_inquiry_id}/quote",
+        json={"quote_status": "sent", "offered_price_eur": 1600},
     )
     assert saved.status_code == 200
 
-    drafts = client.get(
+    sent = client.get(
         "/inquiries",
-        params={"quote_status": "draft", "limit": 1000},
+        params={"quote_status": "sent", "limit": 1000},
     )
-    assert review_inquiry_id in [row["external_id"] for row in drafts.json()]
+    assert processed_inquiry_id in [row["external_id"] for row in sent.json()]
 
     missing_again = client.get(
         "/inquiries",
         params={"quote_status": "none", "limit": 1000},
     )
-    assert review_inquiry_id not in [row["external_id"] for row in missing_again.json()]
+    assert processed_inquiry_id not in [row["external_id"] for row in missing_again.json()]
+
 
 def test_api_assigns_consecutive_external_ids():
     created = []
@@ -189,7 +225,7 @@ def test_api_assigns_consecutive_external_ids():
                     "raw_message": "Test message",
                 },
             )
-            assert response.status_code == 200
+            assert response.status_code == 201
             created.append(response.json()["external_id"])
         first, second = [int(value.removeprefix("inq-")) for value in created]
         assert first > 100
@@ -201,14 +237,15 @@ def test_api_assigns_consecutive_external_ids():
                 (created,),
             )
 
-def test_delete_removes_the_inquiry_and_its_rows(review_inquiry_id):
+
+def test_delete_removes_the_inquiry_and_its_rows(processed_inquiry_id):
     client.patch(
-        f"/inquiries/{review_inquiry_id}/quote",
-        json={"quote_status": "draft", "offered_price_eur": 1600},
+        f"/inquiries/{processed_inquiry_id}/quote",
+        json={"quote_status": "sent", "offered_price_eur": 1600},
     )
-    response = client.delete(f"/inquiries/{review_inquiry_id}")
+    response = client.delete(f"/inquiries/{processed_inquiry_id}")
     assert response.status_code == 200
-    assert client.get(f"/inquiries/{review_inquiry_id}").status_code == 404
+    assert client.get(f"/inquiries/{processed_inquiry_id}").status_code == 404
 
     with connect() as connection:
         leftover = connection.execute(
@@ -221,13 +258,15 @@ def test_delete_removes_the_inquiry_and_its_rows(review_inquiry_id):
                  JOIN inquiries i USING (inquiry_id)
                  WHERE i.external_id = %s)
             """,
-            (review_inquiry_id, review_inquiry_id),
+            (processed_inquiry_id, processed_inquiry_id),
         ).fetchone()
     assert leftover == (0, 0)
+
 
 def test_delete_missing_inquiry_returns_404():
     response = client.delete("/inquiries/does-not-exist")
     assert response.status_code == 404
+
 
 def test_create_inquiry_stores_a_pending_message():
     external_id = f"test-{uuid4()}"
@@ -239,7 +278,7 @@ def test_create_inquiry_stores_a_pending_message():
             "raw_message": "Hei, tarvitsisimme bändin häihin.",
         },
     )
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert response.json()["processing_status"] == "pending"
 
     saved = client.get(f"/inquiries/{external_id}").json()
@@ -251,3 +290,14 @@ def test_create_inquiry_stores_a_pending_message():
             "DELETE FROM inquiries WHERE external_id = %s",
             (external_id,),
         )
+
+
+def test_create_inquiry_rejects_an_empty_message():
+    response = client.post(
+        "/inquiries",
+        json={
+            "received_at": "2031-03-01T12:00:00+02:00",
+            "raw_message": "   ",
+        },
+    )
+    assert response.status_code == 422

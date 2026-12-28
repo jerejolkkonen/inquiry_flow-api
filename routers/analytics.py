@@ -1,13 +1,15 @@
 from fastapi import APIRouter
+from psycopg.rows import dict_row
 
 from database import connect
 
 router = APIRouter()
 
+
 @router.get("/analytics/gigs-by-city")
 def gigs_by_city():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT e.event_city, COUNT(*) AS gigs
@@ -18,36 +20,29 @@ def gigs_by_city():
                 ORDER BY gigs DESC, e.event_city
                 """
             )
-            rows = cursor.fetchall()
-    return [
-        {"event_city": row[0], "gigs": row[1]}
-        for row in rows
-    ]
+            return cursor.fetchall()
+
 
 @router.get("/analytics/price-summary")
 def price_summary():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT
-                    COUNT(*),
-                    ROUND(AVG(estimated_price_eur), 2),
-                    ROUND(SUM(estimated_price_eur), 2)
+                    COUNT(*) AS priced_gigs,
+                    ROUND(AVG(estimated_price_eur), 2) AS average_price_eur,
+                    ROUND(SUM(estimated_price_eur), 2) AS total_price_eur
                 FROM price_estimates
                 """
             )
-            row = cursor.fetchone()
-    return {
-        "priced_gigs": row[0],
-        "average_price_eur": row[1],
-        "total_price_eur": row[2],
-    }
+            return cursor.fetchone()
+
 
 @router.get("/analytics/gigs-by-event-type")
 def gigs_by_event_type():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT e.event_type, COUNT(*) AS gigs
@@ -58,16 +53,13 @@ def gigs_by_event_type():
                 ORDER BY gigs DESC, e.event_type
                 """
             )
-            rows = cursor.fetchall()
-    return [
-        {"event_type": row[0], "gigs": row[1]}
-        for row in rows
-    ]
+            return cursor.fetchall()
+
 
 @router.get("/analytics/inquiries-by-month")
 def inquiries_by_month():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT
@@ -83,8 +75,4 @@ def inquiries_by_month():
                 ORDER BY counts.month IS NULL, counts.month
                 """
             )
-            rows = cursor.fetchall()
-    return [
-        {"month": row[0], "inquiries": row[1]}
-        for row in rows
-    ]
+            return cursor.fetchall()

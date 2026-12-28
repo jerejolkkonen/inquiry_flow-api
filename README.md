@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 1. A new inquiry is stored as `pending`.
-2. The processing worker takes one pending inquiry at a time and asks Gemini to extract the details. When the queue is empty, it waits and checks again.
+2. The processing worker takes one pending inquiry at a time, marks it `processing`, and asks Gemini to extract the details. When the queue is empty, it waits and checks again.
 3. A complete inquiry is priced and marked `processed`. An inquiry with missing details is marked `needs_review`.
 4. A user can add an inquiry, correct `needs_review` inquiries, and record quotes in Streamlit.
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Setup
 
-Run all commands from the project folder.
+The commands below can be run from the project folder. The scripts also find the project files when they are started from another folder.
 
 ### 1. Install the dependencies
 
@@ -79,7 +79,7 @@ psql -d inquiry_flow -f sql/create_tables.sql
 
 The file creates five tables: `customers`, `inquiries`, `inquiry_extractions`, `price_estimates`, and `quotes`. Run it once.
 
-`sql/migrations/001_add_retry_fields.sql` is only for a database created before retry tracking was added. A new database does not need it.
+If the database already exists from an earlier version, apply the matching files in `sql/migrations/`. `001_add_retry_fields.sql` adds retry tracking. `002_align_distance_and_quote_status.sql` stores distances as whole kilometres and limits quote statuses to `sent`, `accepted`, and `rejected`. A new database created from `sql/create_tables.sql` does not need these files.
 
 ### 4. Import the seed data
 
@@ -113,7 +113,7 @@ Start the processing worker in a third terminal:
 python scripts/process_pending.py
 ```
 
-The worker processes pending inquiries one at a time. It calls Gemini and Google Routes, waits five seconds between inquiries, and checks the queue again every five seconds when it is empty. Stop it with Ctrl+C. After the seed import, the queue contains all 100 inquiries.
+The worker processes pending inquiries one at a time. It marks the inquiry `processing`, calls Gemini and Google Routes, waits five seconds between inquiries, and checks the queue again every five seconds when it is empty. If the worker stops during processing, the next start returns those inquiries to `pending`. Stop it with Ctrl+C. After the seed import, the queue contains all 100 inquiries.
 
 You can also send 1 to 10 synthetic inquiries from a fourth terminal:
 
@@ -126,28 +126,28 @@ The simulator sends them to `POST /inquiries`. The same route is used when an in
 ## Processing rules
 
 - An inquiry needs a date, city, event type, and full name before it is priced. Otherwise it is marked `needs_review`.
-- The distance is the sum of the round trips from Jyväskylä and Lappeenranta to the event city. When the event is in one of these cities, that trip is 0 km.
+- The distance is the sum of the round trips from Jyväskylä and Lappeenranta to the event city, rounded to whole kilometres and stored as an integer. When the event is in one of these cities, that trip is 0 km.
 - The price includes fixed costs and fuel, and is rounded up to the next 20 euros.
-- If Gemini or Google Routes raises an error, the partial save is rolled back and the inquiry returns to `pending`. After three attempts it is marked `failed`.
-- The processing worker does not create quotes. A price estimate is not an offer to the customer.
+- If Gemini or Google Routes raises an error, the inquiry returns to `pending`. After three attempts it is marked `failed`.
+- The processing worker does not create quotes. A price estimate is not an offer to the customer. A quote can be saved only for a `processed` inquiry. The stored quote statuses are `sent`, `accepted`, and `rejected`.
 
 ## User interface
 
 The pages call the API over HTTP and do not connect to PostgreSQL.
 
-- **Tarjouspyynnöt** lists inquiries newest first and filters them by event type, city, processing status, event year, event month, and quote status. A new inquiry can be added as a free-text message. Selecting a row shows the original message. A `needs_review` inquiry can be corrected, a `failed` inquiry can be returned to the queue, and a quote can be recorded for a `processed` inquiry. The quote statuses in the interface are no quote, sent, accepted, and rejected. Any selected inquiry can be deleted. The list refreshes every five seconds, so a processed inquiry leaves the `pending` filter without a manual page reload.
-- **Analytiikka** shows inquiries by processing status, quote status, city, event type, and month. City, event type, and month also have bar charts. The month chart uses Finnish month names. Each chart table is under a dropdown. The monthly total is shown without column names, directly under the month table.
+- **Tarjouspyynnöt** lists inquiries newest first and filters them by event type, city, processing status, event year, event month, and quote status. A new inquiry can be added as a free-text message. Selecting a row shows the original message. A `needs_review` inquiry can be corrected, a `failed` inquiry can be returned to the queue, and a quote can be recorded for a `processed` inquiry. The quote statuses in the interface are no quote, sent, accepted, and rejected. Missing values are shown as empty cells. Any selected inquiry can be deleted. The list refreshes every five seconds, so a processed inquiry leaves the `pending` filter without a manual page reload.
+- **Analytiikka** shows inquiries by processing status, quote status, city, event type, and month. City, event type, and month also have bar charts. The month chart uses Finnish month names. Each chart table is under a dropdown, with Finnish column names. The monthly total is shown as `Yhteensä` without column names, directly under the month table.
 
 ## API
 
 | Route | Purpose |
 | --- | --- |
-| `POST /inquiries` | Stores a new message as `pending`. Without an `external_id`, the API assigns the next number, such as `inq-101` |
+| `POST /inquiries` | Stores a new message as `pending` and returns `201`. Without an `external_id`, the API assigns the next number, such as `inq-101` |
 | `GET /inquiries` | Lists inquiries |
 | `GET /inquiries/{external_id}` | Returns one inquiry with its message, details, price estimate, and quote |
 | `PATCH /inquiries/{external_id}/review` | Saves corrected details for a `needs_review` inquiry and prices it when complete |
 | `POST /inquiries/{external_id}/retry` | Returns a `failed` inquiry to the queue and resets its attempt count |
-| `PATCH /inquiries/{external_id}/quote` | Creates or updates the quote status and offered price |
+| `PATCH /inquiries/{external_id}/quote` | Creates or updates the quote status and offered price for a `processed` inquiry |
 | `DELETE /inquiries/{external_id}` | Deletes the inquiry and its extracted details, price estimate, and quote |
 | `GET /customers` | Lists customers |
 | `GET /customers/{customer_id}/inquiries` | Lists the inquiries of one customer |
@@ -161,7 +161,7 @@ The pages call the API over HTTP and do not connect to PostgreSQL.
 
 - Filters: `event_city`, `event_type`, `processing_status`, `quote_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`, `event_year`, `event_month`, `event_day`
 - `quote_status=none` returns inquiries that do not have a quote yet
-- Pagination: `limit` and `offset`
+- Pagination: `limit` from 1 to 1000, and `offset` from 0
 - Sorting: `sort` with `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`
 
 ## SQL reports
@@ -177,7 +177,7 @@ psql -d inquiry_flow -f sql/reports/count_by_processing_status.sql
 python -m pytest
 ```
 
-The tests cover price rounding, the simulator limit, date filters, the quote-status filter, consecutive inquiry numbers, deletion, manual review, retry rules, and that the worker keeps checking an empty queue. They do not call Gemini or Google Routes.
+The tests cover price rounding, the simulator limit, date filters, the quote-status filter, consecutive inquiry numbers, deletion, manual review, retry rules, empty messages, and that the worker keeps checking an empty queue. They do not call Gemini or Google Routes.
 
 The API tests need the local `inquiry_flow` database with the seed data imported. They delete the rows they create. The API server does not need to be running.
 

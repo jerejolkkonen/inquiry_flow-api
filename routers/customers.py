@@ -1,13 +1,15 @@
 from fastapi import APIRouter, HTTPException
+from psycopg.rows import dict_row
 
 from database import connect
 
 router = APIRouter()
 
+
 @router.get("/customers")
 def list_customers():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT customer_id, first_name, last_name, created_at
@@ -15,21 +17,13 @@ def list_customers():
                 ORDER BY customer_id
                 """
             )
-            rows = cursor.fetchall()
-    return [
-        {
-            "customer_id": row[0],
-            "first_name": row[1],
-            "last_name": row[2],
-            "created_at": row[3],
-        }
-        for row in rows
-    ]
+            return cursor.fetchall()
+
 
 @router.get("/customers/{customer_id}/inquiries")
 def list_customer_inquiries(customer_id: int):
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
                 SELECT customer_id
@@ -59,17 +53,4 @@ def list_customer_inquiries(customer_id: int):
                 """,
                 (customer_id,),
             )
-            rows = cursor.fetchall()
-    return [
-        {
-            "customer_id": row[0],
-            "inquiry_id": row[1],
-            "external_id": row[2],
-            "processing_status": row[3],
-            "event_type": row[4],
-            "event_city": row[5],
-            "event_date": row[6],
-            "estimated_price_eur": row[7],
-        }
-        for row in rows
-    ]
+            return cursor.fetchall()

@@ -1,16 +1,18 @@
 from fastapi import APIRouter
+from psycopg.rows import dict_row
 
 from database import connect
 
 router = APIRouter()
 
+
 @router.get("/status")
 def get_status():
     with connect() as connection:
-        with connection.cursor() as cursor:
+        with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT processing_status, COUNT(*)
+                SELECT processing_status AS status, COUNT(*) AS count
                 FROM inquiries
                 GROUP BY processing_status
                 ORDER BY processing_status
@@ -19,7 +21,7 @@ def get_status():
             processing_rows = cursor.fetchall()
             cursor.execute(
                 """
-                SELECT COALESCE(q.quote_status, 'none') AS quote_status, COUNT(*)
+                SELECT COALESCE(q.quote_status, 'none') AS status, COUNT(*) AS count
                 FROM inquiries i
                 LEFT JOIN quotes q ON q.inquiry_id = i.inquiry_id
                 GROUP BY 1
@@ -34,12 +36,6 @@ def get_status():
             )
             quote_rows = cursor.fetchall()
     return {
-        "processing_status": [
-            {"status": row[0], "count": row[1]}
-            for row in processing_rows
-        ],
-        "quote_status": [
-            {"status": row[0], "count": row[1]}
-            for row in quote_rows
-        ],
+        "processing_status": processing_rows,
+        "quote_status": quote_rows,
     }

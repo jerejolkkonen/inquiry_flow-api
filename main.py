@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 
+from routers.analytics import router as analytics_router
 from routers.customers import router as customers_router
 from routers.inquiries import router as inquiries_router
 from routers.status import router as status_router
-from routers.analytics import router as analytics_router
 
 app = FastAPI()
 app.include_router(customers_router)
