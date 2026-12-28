@@ -88,24 +88,3 @@ def inquiries_by_month():
         {"month": row[0], "inquiries": row[1]}
         for row in rows
     ]
-
-@router.get("/analytics/acceptance-rate")
-def acceptance_rate():
-    with connect() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT
-                    COUNT(*) FILTER (WHERE quote_status = 'accepted'),
-                    COUNT(*) FILTER (WHERE quote_status = 'rejected')
-                FROM quotes
-                """
-            )
-            accepted, rejected = cursor.fetchone()
-    decided = accepted + rejected
-    rate = None if decided == 0 else round(accepted / decided, 2)
-    return {
-        "accepted": accepted,
-        "rejected": rejected,
-        "acceptance_rate": rate,
-    }

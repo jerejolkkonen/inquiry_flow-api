@@ -158,9 +158,28 @@ def process_one_pending():
                     )
                 return True
                 
+def run_worker():
+    waiting_for_work = False
+    print("Waiting for pending inquiries. Stop with Ctrl+C.")
+    try:
+        while True:
+            try:
+                found = process_one_pending()
+            except psycopg.Error as error:
+                print("Database error:", error)
+                waiting_for_work = False
+                time.sleep(5)
+                continue
+            if found:
+                waiting_for_work = False
+                time.sleep(5)
+            else:
+                if not waiting_for_work:
+                    print("No pending inquiries")
+                    waiting_for_work = True
+                time.sleep(5)
+    except KeyboardInterrupt:
+        print("Stopped")
+
 if __name__ == "__main__":
-    while True:
-        found = process_one_pending()
-        if not found:
-            break
-        time.sleep(5)
+    run_worker()

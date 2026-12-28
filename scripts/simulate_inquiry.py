@@ -14,9 +14,8 @@ count = parser.parse_args().count
 
 helsinki = ZoneInfo("Europe/Helsinki")
 received_at = datetime.now(helsinki).replace(microsecond=0)
-stamp = datetime.now(ZoneInfo("UTC")).strftime("%Y%m%d%H%M%S")
 
-for index in range(1, count + 1):
+for _ in range(count):
     full_name = (
         f"{random.choice(generate_seed.first_names)} "
         f"{random.choice(generate_seed.surnames)}"
@@ -32,7 +31,6 @@ for index in range(1, count + 1):
     response = requests.post(
         "http://127.0.0.1:8000/inquiries",
         json={
-            "external_id": f"inq-sim-{stamp}-{index}",
             "received_at": received_at.isoformat(timespec="seconds"),
             "raw_message": message,
         },

@@ -1,8 +1,38 @@
 # InquiryFlow API
 
-InquiryFlow API is a portfolio backend for fictional party-band gig inquiries. The messages are stored in PostgreSQL. A separate command extracts the event details and calculates a price estimate.
+InquiryFlow API is a portfolio backend for fictional party-band gig inquiries. It stores free-text messages in PostgreSQL, extracts the event details with Gemini, and calculates a price estimate from the driving distance. A Streamlit interface is used to browse inquiries, correct incomplete ones, and record quotes.
 
 All customers, messages and events are synthetic test data.
+
+## Features
+
+- Receives inquiries through a FastAPI API and stores the original message
+- Extracts the event type, date, city, guest count, and customer name from Finnish text
+- Calculates a price estimate from the round-trip driving distance
+- Sends incomplete messages to manual review instead of guessing missing details
+- Retries technical errors and marks the inquiry `failed` after three attempts
+- Keeps processing status, price estimate, and quote separate
+- Accepts a new inquiry from the user interface and can delete a selected inquiry
+- Filters inquiries by event type, city, processing status, quote status, price, and event date
+- Reports inquiries by status, city, event type, and month
+
+## How it works
+
+```mermaid
+flowchart LR
+    seed[Seed data] --> import[Import script] --> db[(PostgreSQL)]
+    sim[Simulator] --> api[FastAPI]
+    ui[Streamlit] <--> api
+    api <--> db
+    db <--> worker[Processing worker]
+    worker --> gemini[Gemini]
+    worker --> routes[Google Routes]
+```
+
+1. A new inquiry is stored as `pending`.
+2. The processing worker takes one pending inquiry at a time and asks Gemini to extract the details. When the queue is empty, it waits and checks again.
+3. A complete inquiry is priced and marked `processed`. An inquiry with missing details is marked `needs_review`.
+4. A user can add an inquiry, correct `needs_review` inquiries, and record quotes in Streamlit.
 
 ## Technology
 
@@ -12,174 +42,151 @@ All customers, messages and events are synthetic test data.
 - psycopg
 - Google Gemini for extracting event details
 - Google Routes for driving distance
-- pytest
 - Streamlit
+- pytest
 
-Dependencies are listed in `requirements.txt`. API keys stay in `.env` and are not committed.
+## Setup
 
-## Current progress
+Run all commands from the project folder.
 
-- [x] Generate 100 synthetic inquiries with stable ids and arrival times
-- [x] Save the seed data in `data/seed/inquiries.json`
-- [x] Design the database in `sql/create_tables.sql`
-- [x] Create the local database `inquiry_flow`
-- [x] Import the JSON file into PostgreSQL
-- [x] Receive a new inquiry through the API
-- [x] Process one pending inquiry at a time
-- [x] Extract event details and calculate a price estimate when the message is complete
-- [x] Mark a technical failure as `failed` so the same row does not block the queue
-- [x] Create a customer when the message contains a first name and a last name
-- [x] Retry a technical error and mark the inquiry `failed` after three attempts
-- [x] Report the number of priced gigs by city
-- [x] Simulate 1 to 10 new inquiries through the API
-- [x] Split the FastAPI app into routers, schemas, and a database connection
-- [x] List, filter, sort, and paginate inquiries through the API
-- [x] List customers and their inquiries through the API
-- [x] Create or update a quote through PATCH
-- [x] Return processing status and analytics through the API
-- [x] Retry a failed inquiry through the API
-- [x] Browse inquiries, customers, analytics, and queue status in Streamlit
-
-## Database
-
-PostgreSQL must be running locally. For an empty database:
-
-```bash
-createdb inquiry_flow
-psql -d inquiry_flow -f sql/create_tables.sql
-```
-
-The file creates five tables: customers, inquiries, inquiry_extractions, price_estimates, and quotes. Processing status and quote status are stored separately.
-
-Run the schema file once. If the tables already exist, PostgreSQL reports already exists.
-An existing database created before retry tracking received the same columns from `sql/migrations/001_add_retry_fields.sql`.
-
-## Seed data
-
-From the project folder, with the virtual environment active:
-
-```bash
-source .venv/bin/activate
-python scripts/generate_seed.py
-```
-
-The script writes 100 inquiries to `data/seed/inquiries.json`. The same command always produces the same file. Each record has an `external_id`, a `received_at` timestamp, and the original `raw_message`.
-
-Arrival times fall between 6 January 2026 and 24 October 2026. Some gigs are in the past, some are still ahead, and some messages leave out the date or the city.
-
-## Install
-
-From the project folder:
+### 1. Install the dependencies
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
-Create a .env file with GEMINI_API_KEY and GOOGLE_MAPS_API_KEY. .env is not committed.
 
-## Import
+### 2. Add the API keys
+
+Create a `.env` file in the project folder:
+
+```
+GEMINI_API_KEY=your_key
+GOOGLE_MAPS_API_KEY=your_key
+```
+
+The keys are needed for processing inquiries and for pricing a corrected inquiry. The tests do not need them. `.env` is not committed.
+
+### 3. Create the database
+
+PostgreSQL must be running locally.
+
+```bash
+createdb inquiry_flow
+psql -d inquiry_flow -f sql/create_tables.sql
+```
+
+The file creates five tables: `customers`, `inquiries`, `inquiry_extractions`, `price_estimates`, and `quotes`. Run it once.
+
+`sql/migrations/001_add_retry_fields.sql` is only for a database created before retry tracking was added. A new database does not need it.
+
+### 4. Import the seed data
 
 ```bash
 python scripts/import_inquiries.py
 ```
-The import inserts each `external_id` once. Running it again does not create duplicates. The command prints how many new rows it inserted.
 
-## API
+The import adds the 100 inquiries in `data/seed/inquiries.json` as `pending`. Each `external_id` is inserted once, so running the command again does not create duplicates.
 
-Start the server in its own terminal:
+## Run
 
-```bash
-python -m uvicorn main:app --reload
-```
-Open http://127.0.0.1:8000/docs
-
-The API is split across `main.py`, `database.py`, `schemas.py`, and `routers/`.
-
-- `POST /inquiries` stores the original message as pending.
-- `GET /inquiries` lists inquiries. Optional filters: `event_city`, `event_type`, `processing_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`. The city filter ignores letter case. Pagination: `limit` and `offset`. Sort: `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`.
-- `GET /inquiries/{external_id}` returns one inquiry with extracted details, the price estimate, and the quote when those rows exist.
-- `PATCH /inquiries/{external_id}/quote` creates or updates the quote status and offered price. It does not change the price estimate.
-- `GET /customers` lists customers.
-- `GET /customers/{customer_id}/inquiries` lists inquiries for one customer.
-- `GET /status` counts inquiries by processing status.
-- `GET /analytics/gigs-by-city` counts priced gigs by city.
-- `GET /analytics/price-summary` returns the count, average, and total of price estimates.
-- `GET /analytics/gigs-by-event-type` counts priced gigs by event type.
-- `GET /analytics/inquiries-by-month` counts inquiries by arrival month.
-- `GET /analytics/acceptance-rate` returns accepted quotes, rejected quotes, and the acceptance rate. The rate is null when no quote has been accepted or rejected.
-
-## User interface
-
-With the API server running:
-```bash
-streamlit run Tarjouspyynnot.py
-```
-Open http://localhost:8501
-
-The pages call the FastAPI routes over HTTP. They do not connect to PostgreSQL.
-
-Tarjouspyynnöt lists and filters inquiries. Selecting a row shows that inquiry's quote. The offered price can be typed or copied from the price estimate, and the quote status can be set. Saving calls `PATCH /inquiries/{external_id}/quote`.
-Yleiskatsaus shows processing counts and the price summary as tables.
-Asiakkaat lists customers and their inquiries.
-Analytiikka shows city, event type, month, and acceptance-rate reports as tables.
-Tila shows the queue and can retry a failed inquiry.
-
-## Process pending inquiries
-
-In a second terminal:
-
-```bash
-python scripts/process_pending.py
-```
-The command processes one pending inquiry, waits five seconds, and stops when none remain. It takes the pending row with the smallest inquiry_id. It asks Gemini to extract the event. A first name and a last name create a new customer for that inquiry. A complete gig inquiry is marked processed, then priced from the round-trip distance between Jyväskylä, Lappeenranta and the event city. A missing driving distance is stored as 0 km. The price is rounded up to the next 20 euros. A message with a missing date, city, event type, or full name is marked needs_review and is not priced. The command does not create a quote. If Gemini or Google Routes raises an error, the partial save is rolled back. The inquiry returns to pending and the attempt count increases. After three attempts it is marked failed.
-
-## Simulate new inquiries
-
-With the API server running in another terminal:
-
-```bash
-python scripts/simulate_inquiry.py 1
-```
-The number is how many synthetic inquiries to send, from 1 to 10. Each inquiry gets its own external_id. The script sends them to POST /inquiries and does not write to the database itself. Each message has its own name, event, city, date, and guest count.
-
-## Reports
-
-Count priced gigs by city:
-
-```bash
-psql -d inquiry_flow -f sql/reports/gigs_by_city.sql
-```
-
-Processing status counts are also available from `GET /status`. Priced gigs by city are also available from `GET /analytics/gigs-by-city`.
-
-## Tests
-
-```bash
-python -m pytest
-```
-The tests check price rounding, that a simulator count above 10 is rejected, and that the API returns status counts, finds `inq-007`, and rejects retrying a processed inquiry. They do not call Gemini or Google Routes. The API tests need the local database `inquiry_flow`. They do not need the uvicorn server.
-
-## Demo
-
-Use two terminals, with the virtual environment active and the database already loaded.
 Start the API in the first terminal:
 
 ```bash
 python -m uvicorn main:app --reload
 ```
 
-In the second terminal, send one inquiry and process the queue:
+The interactive API documentation is at http://127.0.0.1:8000/docs.
+
+Start the user interface in a second terminal:
+
 ```bash
-python scripts/simulate_inquiry.py 1
+streamlit run Tarjouspyynnot.py
+```
+
+The interface opens at http://localhost:8501.
+
+Start the processing worker in a third terminal:
+
+```bash
 python scripts/process_pending.py
 ```
 
-Processing calls Gemini and Google Routes. Then count the priced gigs:
+The worker processes pending inquiries one at a time. It calls Gemini and Google Routes, waits five seconds between inquiries, and checks the queue again every five seconds when it is empty. Stop it with Ctrl+C. After the seed import, the queue contains all 100 inquiries.
+
+You can also send 1 to 10 synthetic inquiries from a fourth terminal:
+
+```bash
+python scripts/simulate_inquiry.py 1
+```
+
+The simulator sends them to `POST /inquiries`. The same route is used when an inquiry is added in the user interface.
+
+## Processing rules
+
+- An inquiry needs a date, city, event type, and full name before it is priced. Otherwise it is marked `needs_review`.
+- The distance is the sum of the round trips from Jyväskylä and Lappeenranta to the event city. When the event is in one of these cities, that trip is 0 km.
+- The price includes fixed costs and fuel, and is rounded up to the next 20 euros.
+- If Gemini or Google Routes raises an error, the partial save is rolled back and the inquiry returns to `pending`. After three attempts it is marked `failed`.
+- The processing worker does not create quotes. A price estimate is not an offer to the customer.
+
+## User interface
+
+The pages call the API over HTTP and do not connect to PostgreSQL.
+
+- **Tarjouspyynnöt** lists inquiries newest first and filters them by event type, city, processing status, event year, event month, and quote status. A new inquiry can be added as a free-text message. Selecting a row shows the original message. A `needs_review` inquiry can be corrected, a `failed` inquiry can be returned to the queue, and a quote can be recorded for a `processed` inquiry. The quote statuses in the interface are no quote, sent, accepted, and rejected. Any selected inquiry can be deleted. The list refreshes every five seconds, so a processed inquiry leaves the `pending` filter without a manual page reload.
+- **Analytiikka** shows inquiries by processing status, quote status, city, event type, and month. City, event type, and month also have bar charts. The month chart uses Finnish month names. Each chart table is under a dropdown. The monthly total is shown without column names, directly under the month table.
+
+## API
+
+| Route | Purpose |
+| --- | --- |
+| `POST /inquiries` | Stores a new message as `pending`. Without an `external_id`, the API assigns the next number, such as `inq-101` |
+| `GET /inquiries` | Lists inquiries |
+| `GET /inquiries/{external_id}` | Returns one inquiry with its message, details, price estimate, and quote |
+| `PATCH /inquiries/{external_id}/review` | Saves corrected details for a `needs_review` inquiry and prices it when complete |
+| `POST /inquiries/{external_id}/retry` | Returns a `failed` inquiry to the queue and resets its attempt count |
+| `PATCH /inquiries/{external_id}/quote` | Creates or updates the quote status and offered price |
+| `DELETE /inquiries/{external_id}` | Deletes the inquiry and its extracted details, price estimate, and quote |
+| `GET /customers` | Lists customers |
+| `GET /customers/{customer_id}/inquiries` | Lists the inquiries of one customer |
+| `GET /status` | Counts inquiries by processing status and quote status |
+| `GET /analytics/gigs-by-city` | Counts priced inquiries by city |
+| `GET /analytics/gigs-by-event-type` | Counts priced inquiries by event type |
+| `GET /analytics/inquiries-by-month` | Counts inquiries by arrival month |
+| `GET /analytics/price-summary` | Returns the count, average, and total of price estimates |
+
+`GET /inquiries` accepts these optional parameters:
+
+- Filters: `event_city`, `event_type`, `processing_status`, `quote_status`, `min_price`, `max_price`, `event_date_from`, `event_date_to`, `event_year`, `event_month`, `event_day`
+- `quote_status=none` returns inquiries that do not have a quote yet
+- Pagination: `limit` and `offset`
+- Sorting: `sort` with `inquiry_id`, `received_at`, `event_date`, or `estimated_price_eur`
+
+## SQL reports
+
 ```bash
 psql -d inquiry_flow -f sql/reports/gigs_by_city.sql
+psql -d inquiry_flow -f sql/reports/count_by_processing_status.sql
 ```
-The tests do not need the API server:
+
+## Tests
+
 ```bash
 python -m pytest
 ```
+
+The tests cover price rounding, the simulator limit, date filters, the quote-status filter, consecutive inquiry numbers, deletion, manual review, retry rules, and that the worker keeps checking an empty queue. They do not call Gemini or Google Routes.
+
+The API tests need the local `inquiry_flow` database with the seed data imported. They delete the rows they create. The API server does not need to be running.
+
+## Seed data
+
+The seed file is included in the repository. It can be generated again with:
+
+```bash
+python scripts/generate_seed.py
+```
+
+The same command always produces the same 100 inquiries. Some messages leave out the date or the city on purpose, so that manual review can be demonstrated.
