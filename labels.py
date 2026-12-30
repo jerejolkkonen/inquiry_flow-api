@@ -63,7 +63,7 @@ TABLE_HEADERS = {
     "quote_status": "Tarjouksen tila",
     "estimated_price_eur": "Hinta-arvio",
     "offered_price_eur": "Tarjottu hinta",
-    "total_distance_km": "Matka km",
+    "total_distance_km": "Meno-paluu km",
     "attempt_count": "Yritykset",
     "inquiry_id": "inquiry_id",
     "external_id": "external_id",

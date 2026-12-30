@@ -37,26 +37,32 @@ if any(
     show_api_error(status if status.status_code != 200 else city)
     st.stop()
 
-st.subheader("Tarjouspyyntöjen tilat")
-st.dataframe(
-    [
-        {
-            "Tila": PROCESSING_LABELS.get(row["status"], row["status"]),
-            "Määrä": row["count"],
-        }
-        for row in status.json()["processing_status"]
-    ]
-)
-st.subheader("Tarjouksien tilat")
-st.dataframe(
-    [
-        {
-            "Tila": QUOTE_LABELS.get(row["status"], row["status"]),
-            "Määrä": row["count"],
-        }
-        for row in status.json()["quote_status"]
-    ]
-)
+status_left, status_right = st.columns(2)
+with status_left:
+    st.subheader("Tarjouspyyntöjen tilat")
+    st.dataframe(
+        [
+            {
+                "Tila": PROCESSING_LABELS.get(row["status"], row["status"]),
+                "Määrä": row["count"],
+            }
+            for row in status.json()["processing_status"]
+        ],
+        height="content",
+    )
+with status_right:
+    st.subheader("Tarjouksien tilat")
+    st.dataframe(
+        [
+            {
+                "Tila": QUOTE_LABELS.get(row["status"], row["status"]),
+                "Määrä": row["count"],
+            }
+            for row in status.json()["quote_status"]
+        ],
+        height="content",
+    )
+
 st.subheader("Hinnoitellut tarjouspyynnöt kaupungeittain")
 city_rows = city.json()
 st.bar_chart(
@@ -83,6 +89,7 @@ st.bar_chart(
 )
 with st.expander("Näytä taulukko"):
     st.dataframe(finnish_table(event_rows))
+
 st.subheader("Tarjouspyynnöt kuukausittain")
 month_rows = month.json()
 month_only = [row for row in month_rows if row["month"] != "Total"]
